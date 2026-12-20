@@ -95,7 +95,7 @@
 			android:paddingTop="7dp"
 			android:paddingBottom="7dp"
 			android:text="SAKURA  •  Minecraft\\nFPS: --"
-			android:textColor="@color/text_primary"
+			android:textColor="@color/primary_text"
 			android:textSize="12sp"
 			android:elevation="12dp"
 			android:importantForAccessibility="no" />
