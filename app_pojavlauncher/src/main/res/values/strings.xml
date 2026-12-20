@@ -518,4 +518,8 @@
     <string name="angelica_found_sfpew_notice">Angelica mod found, Simple FPE Wrapper not needed</string>
     <string name="use_angle_checkbox">Use ANGLE (might help FPS)</string>
 
+    <string name="sakura_performance_title">🌸 Sakura: оптимизация Helio G96</string>
+    <string name="sakura_performance_summary">Применить профиль: 2 ГБ RAM, масштаб 75%, режим длительной производительности.</string>
+    <string name="sakura_performance_confirm">Профиль рассчитан на Helio G96 / Mali-G57 MC2. Он установит выделение памяти 2048 МБ, масштаб рендера 75% и включит режим длительной производительности. Другие настройки графики и драйвер не изменяются.</string>
+    <string name="sakura_performance_applied">Профиль применён. При необходимости можно изменить параметры вручную в настройках видео и Java.</string>
 </resources>
