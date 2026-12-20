@@ -11,6 +11,7 @@ import com.kdt.mcgui.ProgressLayout;
 import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.ModDetail;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.ModItem;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
@@ -73,7 +74,7 @@ public interface ModpackApi {
                             || fileName.contains("/") || fileName.contains("\\\\")) {
                         throw new IOException("Selected file is not a valid .jar mod");
                     }
-                    File modsDirectory = new File(Tools.DIR_GAME_NEW, "mods");
+                    File modsDirectory = new File(Tools.getGameDirPath(LauncherProfiles.getCurrentProfile()), "mods");
                     if (!modsDirectory.isDirectory() && !modsDirectory.mkdirs()) {
                         throw new IOException("Cannot create mods directory: " + modsDirectory);
                     }
