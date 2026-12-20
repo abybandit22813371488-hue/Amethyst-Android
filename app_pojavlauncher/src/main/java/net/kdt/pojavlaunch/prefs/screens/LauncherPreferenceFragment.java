@@ -8,6 +8,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
@@ -31,6 +32,32 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onCreatePreferences(Bundle b, String str) {
         addPreferencesFromResource(R.xml.pref_main);
         setupNotificationRequestPreference();
+        setupSakuraPerformanceProfile();
+    }
+
+
+    private void setupSakuraPerformanceProfile() {
+        Preference profile = requirePreference("sakura_performance_profile");
+        profile.setOnPreferenceClickListener(preference -> {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.sakura_performance_title)
+                    .setMessage(R.string.sakura_performance_confirm)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.global_apply, (dialog, which) -> {
+                        SharedPreferences preferences = getPreferenceManager().getSharedPreferences();
+                        if (preferences != null) {
+                            preferences.edit()
+                                    .putInt("allocation", 2048)
+                                    .putInt("resolutionRatio", 75)
+                                    .putBoolean("sustainedPerformance", true)
+                                    .apply();
+                            LauncherPreferences.loadPreferences(requireContext());
+                            profile.setSummary(R.string.sakura_performance_applied);
+                        }
+                    })
+                    .show();
+            return true;
+        });
     }
 
     private void setupNotificationRequestPreference() {
