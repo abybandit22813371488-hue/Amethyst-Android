@@ -120,7 +120,17 @@ public class CurseforgeApi implements ModpackApi{
             versionNames[i] = modDetail.get("displayName").getAsString();
             versionIds[i] = modDetail.get("id").getAsString();
             JsonElement downloadUrl = modDetail.get("downloadUrl");
-            versionUrls[i] = downloadUrl.getAsString();
+            if (downloadUrl != null && !downloadUrl.isJsonNull()
+                    && !downloadUrl.getAsString().isEmpty()) {
+                versionUrls[i] = downloadUrl.getAsString();
+            } else {
+                String fileName = GsonJsonUtils.getStringSafe(modDetail, "fileName");
+                long fileId = modDetail.get("id").getAsLong();
+                versionUrls[i] = fileName == null ? null
+                        : String.format(java.util.Locale.ROOT,
+                        "https://edge.forgecdn.net/files/%s/%s/%s",
+                        fileId / 1000, fileId % 1000, fileName);
+            }
 
             JsonArray gameVersions = modDetail.getAsJsonArray("gameVersions");
             try {
