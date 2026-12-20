@@ -4,6 +4,7 @@ package net.kdt.pojavlaunch.modloaders.modpacks.api;
 import android.app.Activity;
 import android.content.Context;
 import android.net.Uri;
+import android.widget.Toast;
 
 import com.kdt.mcgui.ProgressLayout;
 
@@ -15,6 +16,7 @@ import net.kdt.pojavlaunch.modloaders.modpacks.models.ModItem;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchResult;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.Constants;
+import net.kdt.pojavlaunch.utils.DownloadUtils;
 
 import java.io.IOException;
 import java.io.File;
@@ -56,6 +58,40 @@ public interface ModpackApi {
     default void handleInstallation(Context context, ModDetail modDetail, int selectedVersion) {
         // Doing this here since when starting installation, the progress does not start immediately
         // which may lead to two concurrent installations (very bad)
+        if (modDetail == null || modDetail.versionUrls == null
+                || selectedVersion < 0 || selectedVersion >= modDetail.versionUrls.length) {
+            Toast.makeText(context, "Не удалось определить версию мода", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!modDetail.isModpack) {
+            PojavApplication.sExecutorService.execute(() -> {
+                try {
+                    String url = modDetail.versionUrls[selectedVersion];
+                    if (url == null || url.isEmpty()) throw new IOException("Download URL is missing");
+                    String fileName = Uri.parse(url).getLastPathSegment();
+                    if (fileName == null || !fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".jar")
+                            || fileName.contains("/") || fileName.contains("\\\\")) {
+                        throw new IOException("Selected file is not a valid .jar mod");
+                    }
+                    File modsDirectory = new File(Tools.DIR_GAME_HOME, "mods");
+                    if (!modsDirectory.isDirectory() && !modsDirectory.mkdirs()) {
+                        throw new IOException("Cannot create mods directory: " + modsDirectory);
+                    }
+                    File destination = new File(modsDirectory, fileName);
+                    String sha1 = modDetail.versionHashes != null && selectedVersion < modDetail.versionHashes.length
+                            ? modDetail.versionHashes[selectedVersion] : null;
+                    DownloadUtils.ensureSha1(destination, sha1, () -> {
+                        DownloadUtils.downloadFileMonitored(url, destination, null, (current, total) -> { });
+                        return null;
+                    });
+                    Tools.runOnUiThread(() -> Toast.makeText(context,
+                            "Мод установлен: " + fileName, Toast.LENGTH_LONG).show());
+                } catch (IOException e) {
+                    Tools.showErrorRemote(context, R.string.modpack_install_download_failed, e);
+                }
+            });
+            return;
+        }
         ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.global_waiting);
         PojavApplication.sExecutorService.execute(() -> {
             try {
