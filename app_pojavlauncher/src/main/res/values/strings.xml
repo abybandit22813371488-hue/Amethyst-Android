@@ -71,10 +71,10 @@
     <string name="mcl_setting_renderer_vulkan_zink">Zink (Vulkan) - (all versions, slow)</string>
     <string name="mcl_setting_renderer_mobileglues">SFPEW/MobileGlues (OpenGL ES) - (all versions, fast)</string>
     <string name="mcl_setting_renderer_ltw">LTW (OpenGL ES 3) - 1.17+ only</string>
-    <string name="mcl_setting_veroption_release">Release</string>
-    <string name="mcl_setting_veroption_snapshot">Snapshot</string>
-    <string name="mcl_setting_veroption_oldalpha">Old-alpha</string>
-    <string name="mcl_setting_veroption_oldbeta">Old-beta</string>
+    <string name="mcl_setting_veroption_release">Релиз</string>
+    <string name="mcl_setting_veroption_snapshot">Снапшот</string>
+    <string name="mcl_setting_veroption_oldalpha">Старая альфа</string>
+    <string name="mcl_setting_veroption_oldbeta">Старая бета</string>
     <string name="mcl_version_clone">Clone</string>
 
     <!-- Global strings -->
@@ -159,7 +159,7 @@
     <string name="sakura_mods_button">🌸 Моды — скачать</string>
     <string name="main_share_logs">Share log file</string>
     <string name="main_install_jar_file">Execute a .jar</string>
-    <string name="main_play">Play</string>
+    <string name="main_play">Играть</string>
     <string name="autoram_info_msg">Memory set to %d MB</string>
     <string name="mcl_setting_check_libraries">Check libraries after downloading</string>
     <string name="mcl_setting_check_libraries_subtitle">This option forces the launcher to check the library hash if it\'s available. Prevents broken downloads.</string>
@@ -247,7 +247,7 @@
     <string name="notif_channel_name">General</string>
     <string name="notif_channel_id" translatable="false">channel_id</string>
     <string name="lazy_service_default_title">Amethyst Foreground Service</string>
-    <string name="mcl_setting_veroption_installed">Installed</string>
+    <string name="mcl_setting_veroption_installed">Установленные</string>
     <string name="use_global_default">(Use global default)</string>
     <string name="default_control">Default controlmap</string>
     <string name="progresslayout_tasks_in_progress">%d tasks in progress</string>
@@ -258,7 +258,7 @@
     <string name="folder_fragment_create">Create folder</string>
     <string name="folder_fragment_select">Select folder</string>
     <string name="main_login_done">Login done</string>
-    <string name="main_add_account">Add account</string>
+    <string name="main_add_account">＋ Добавить аккаунт</string>
     <string name="tasks_ongoing">Tasks are in progress, please wait</string>
     <string name="no_saved_accounts">No saved accounts</string>
     <string name="mc_download_failed">Failed to download Minecraft! This could be due to bad network connection, incorrectly placed files, trying to download Minecraft from a Local account, etc..</string>
@@ -279,7 +279,7 @@
     <string name="storage_required">PojavLauncher requires external storage to be attached. Please reconnect it and restart the app.</string>
     <string name="mcl_setting_title_buttonallcaps">Only use capital letters in button labels</string>
     <string name="mcl_setting_subtitle_buttonallcaps">Disable this if you want to use lowercase letters in your controls.</string>
-    <string name="create_profile">Create new profile</string>
+    <string name="create_profile">＋ Создать версию</string>
     <string name="preference_shader_dump_title">Enable shader dumping</string>
     <string name="preference_shader_dump_description">Log converted shaders into the log file.</string>
     <string name="percent_format" translatable="false">%d%%</string>
@@ -431,8 +431,8 @@
     <string name="ltw_render_distance_warning_msg">Your GPU is not capable of rendering above 7 render distance without Sodium or other similar mods. The render distance will be automatically reduced when you click "OK".</string>
     <string name="mcl_button_open_directory">Open game directory</string>
     <string name="discord_invite" translatable="false">https://discord.gg/5ptqkyZxEy</string>
-    <string name="local_login_bad_username_title">Unsuitable username</string>
-    <string name="local_login_bad_username_text">The username must be between 3–16 characters long, and must only contain latin letters, numbers 0–9 and underscores.</string>
+    <string name="local_login_bad_username_title">Неверный ник</string>
+    <string name="local_login_bad_username_text">Ник должен содержать 3–16 символов: латинские буквы, цифры или подчёркивание.</string>
     <string name="quick_setting_title">Quick settings</string>
     <string name="create_bta_profile">Create \"Better than Adventure!\" profile</string>
     <string name="select_bta_version">Select \"Better than Adventure!\" version</string>
