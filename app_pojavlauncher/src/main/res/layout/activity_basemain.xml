@@ -82,6 +82,24 @@
 
 		</net.kdt.pojavlaunch.customcontrols.ControlLayout>
 
+		<TextView
+			android:id="@+id/sakura_hud_view"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="top|start"
+			android:layout_marginStart="10dp"
+			android:layout_marginTop="10dp"
+			android:background="@drawable/sakura_menu_surface"
+			android:paddingStart="12dp"
+			android:paddingEnd="12dp"
+			android:paddingTop="7dp"
+			android:paddingBottom="7dp"
+			android:text="SAKURA  •  Minecraft\\nFPS: --"
+			android:textColor="@color/text_primary"
+			android:textSize="12sp"
+			android:elevation="12dp"
+			android:importantForAccessibility="no" />
+
 		<com.kdt.LoggerView
 			android:id="@+id/mainLoggerView"
 			android:layout_width="match_parent"
