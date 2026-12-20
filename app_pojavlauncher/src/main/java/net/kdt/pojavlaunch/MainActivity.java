@@ -358,6 +358,29 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
     }
 
+    private void onMinecraftFrameRendered() {
+        if (sakuraHudView == null || sakuraHudView.getVisibility() != View.VISIBLE) return;
+        sakuraHudFrameCount++;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (sakuraHudLastUpdate == 0L) {
+            sakuraHudLastUpdate = now;
+            return;
+        }
+        long elapsed = now - sakuraHudLastUpdate;
+        if (elapsed >= 1000L) {
+            final int fps = Math.round(sakuraHudFrameCount * 1000f / elapsed);
+            sakuraHudFrameCount = 0;
+            sakuraHudLastUpdate = now;
+            runOnUiThread(() -> {
+                if (sakuraHudView == null) return;
+                boolean showFps = getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true);
+                String label = "SAKURA  •  " + minecraftProfile.lastVersionId;
+                if (showFps) label += "  •  FPS: " + fps;
+                sakuraHudView.setText(label);
+            });
+        }
+    }
+
     private void showSakuraClickGui() {
         int panel = Color.rgb(31, 21, 43);
         int accent = Color.rgb(236, 120, 183);
