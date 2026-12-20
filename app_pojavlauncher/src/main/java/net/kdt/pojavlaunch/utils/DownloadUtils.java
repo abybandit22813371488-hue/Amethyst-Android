@@ -61,38 +61,59 @@ public class DownloadUtils {
         FileUtils.ensureParentDirectory(out);
         try (FileOutputStream fileOutputStream = new FileOutputStream(out)) {
             download(url, fileOutputStream);
+            fileOutputStream.getFD().sync();
         } catch (IOException e) {
-            if (out.length() < 1) { // Only delete it if file is 0 bytes cause this file might already be downloaded and something else went wrong.
-                Log.i("DownloadUtils", "Cleaning up failed download: " + out.getAbsolutePath());
-                out.delete();
-                throw e;
+            Log.e("DownloadUtils", "Cleaning up failed download: " + out.getAbsolutePath(), e);
+            if (out.exists() && !out.delete()) {
+                Log.w("DownloadUtils", "Could not delete incomplete download: " + out);
             }
+            throw e;
         }
     }
 
     public static void downloadFileMonitored(String urlInput, File outputFile, @Nullable byte[] buffer,
                                              Tools.DownloaderFeedback monitor) throws IOException {
         FileUtils.ensureParentDirectory(outputFile);
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(urlInput).openConnection();
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", USER_AGENT);
+            conn.setConnectTimeout(TIME_OUT);
+            conn.setReadTimeout(TIME_OUT);
+            conn.setDoInput(true);
+            conn.connect();
 
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
-        conn.setConnectTimeout(TIME_OUT);
-        conn.setReadTimeout(TIME_OUT);
-        InputStream readStr = conn.getInputStream();
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-            int current;
-            int overall = 0;
-            int length = conn.getContentLength();
-
-            if (buffer == null) buffer = new byte[65535];
-
-            while ((current = readStr.read(buffer)) != -1) {
-                overall += current;
-                fos.write(buffer, 0, current);
-                monitor.updateProgress(overall, length);
+            int responseCode = conn.getResponseCode();
+            if (responseCode < 200 || responseCode >= 300) {
+                throw new IOException("HTTP " + responseCode + " " + conn.getResponseMessage()
+                        + " while downloading " + urlInput);
             }
-            conn.disconnect();
+
+            int length = conn.getContentLength();
+            if (buffer == null) buffer = new byte[65535];
+            int overall = 0;
+            try (InputStream readStr = conn.getInputStream();
+                 FileOutputStream fos = new FileOutputStream(outputFile)) {
+                int current;
+                while ((current = readStr.read(buffer)) != -1) {
+                    fos.write(buffer, 0, current);
+                    overall += current;
+                    if (monitor != null) monitor.updateProgress(overall, length);
+                }
+                fos.getFD().sync();
+            }
+            if (length > 0 && outputFile.length() != length) {
+                throw new IOException("Incomplete download: expected " + length
+                        + " bytes, received " + outputFile.length());
+            }
         } catch (IOException e) {
+            if (outputFile.exists() && !outputFile.delete()) {
+                Log.w("DownloadUtils", "Could not delete incomplete download: " + outputFile);
+            }
             throw new IOException("Unable to download from " + urlInput, e);
+        } finally {
+            if (conn != null) conn.disconnect();
         }
     }
 
