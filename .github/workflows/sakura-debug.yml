@@ -1,4 +1,4 @@
-name: Sakura Launcher Debug APK
+name: Sakura Launcher Release APK
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  build-debug:
+  build-release:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout Sakura source and submodules
@@ -48,13 +48,13 @@ jobs:
           ./scripts/languagelist_updater.sh
           mkdir -p out
 
-      - name: Build Sakura debug APK
-        run: gradle :app_pojavlauncher:assembleDebug --stacktrace
+      - name: Build Sakura release APK
+        run: gradle :app_pojavlauncher:assembleRelease --stacktrace
 
       - name: Upload Sakura APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sakura-Launcher-debug
-          path: app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
+          name: Sakura-Launcher-release-test
+          path: app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk
           if-no-files-found: error
           retention-days: 14
