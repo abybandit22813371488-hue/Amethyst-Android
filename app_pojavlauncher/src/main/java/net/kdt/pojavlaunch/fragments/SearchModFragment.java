@@ -52,10 +52,18 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private final SearchFilters mSearchFilters;
 
+    private static final String ARG_IS_MODPACK = "sakura_is_modpack";
+
     public SearchModFragment(){
         super(R.layout.fragment_mod_search);
         mSearchFilters = new SearchFilters();
-        mSearchFilters.isModpack = false;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Bundle args = getArguments();
+        mSearchFilters.isModpack = args != null && args.getBoolean(ARG_IS_MODPACK, false);
     }
 
     @Override
