@@ -10,6 +10,6 @@
     <color name="background_status_bar">#FFFFE6EF</color>
     <color name="background_bottom_bar">#FFFFEDF3</color>
 
-    <color name="primary_text">#FF58384A</color>
-    <color name="secondary_text">#FF986D80</color>
+    <color name="primary_text">#FF4B245F</color>
+    <color name="secondary_text">#FF76538A</color>
 </resources>
