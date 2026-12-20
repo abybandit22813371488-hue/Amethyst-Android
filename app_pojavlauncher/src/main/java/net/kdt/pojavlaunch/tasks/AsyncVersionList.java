@@ -9,80 +9,102 @@ import androidx.annotation.Nullable;
 
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonSyntaxException;
-import com.google.gson.stream.JsonReader;
 
 import net.kdt.pojavlaunch.JMinecraftVersionList;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.utils.FileUtils;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
-/** Class getting the version list, and that's all really */
+/** Loads the Minecraft version manifest with a validated cache fallback. */
 public class AsyncVersionList {
+    private static final String TAG = "AsyncVersionList";
+    private static final long CACHE_MAX_AGE = 86400000L;
 
-    public void getVersionList(@Nullable VersionDoneListener listener, boolean secondPass){
+    public void getVersionList(@Nullable VersionDoneListener listener, boolean secondPass) {
         sExecutorService.execute(() -> {
-            File versionFile = new File(Tools.DIR_CACHE + "/version_list.json");
+            File versionFile = new File(Tools.DIR_CACHE, "version_list.json");
             JMinecraftVersionList versionList = null;
-            try{
-                if(!versionFile.exists() || (System.currentTimeMillis() > versionFile.lastModified() + 86400000 )){
-                    versionList = downloadVersionList(LauncherPreferences.PREF_VERSION_REPOS);
-                }
-            }catch (Exception e){
-                Log.e("AsyncVersionList", "Refreshing version list failed :" + e);
-                e.printStackTrace();
+
+            // Prefer a fresh, valid cache. A corrupt cache must never prevent a network refresh.
+            if (versionFile.isFile() &&
+                    System.currentTimeMillis() <= versionFile.lastModified() + CACHE_MAX_AGE) {
+                versionList = readVersionList(versionFile);
             }
 
-            // Fallback when no network or not needed
             if (versionList == null) {
                 try {
-                    versionList = Tools.GLOBAL_GSON.fromJson(new JsonReader(new FileReader(versionFile)), JMinecraftVersionList.class);
-                } catch (FileNotFoundException e) {
-                    e.printStackTrace();
-                } catch (JsonIOException | JsonSyntaxException e) {
-                    e.printStackTrace();
-                    versionFile.delete();
-                    if(!secondPass)
-                        getVersionList(listener, true);
+                    versionList = downloadVersionList(LauncherPreferences.PREF_VERSION_REPOS, versionFile);
+                } catch (Exception e) {
+                    Log.e(TAG, "Refreshing Minecraft version manifest failed", e);
                 }
             }
 
-            if(listener != null)
-                listener.onVersionDone(versionList);
+            // If the network is unavailable, an older but valid manifest is still useful.
+            if (versionList == null && versionFile.isFile()) {
+                versionList = readVersionList(versionFile);
+            }
+
+            if (listener != null) listener.onVersionDone(versionList);
         });
     }
 
+    private JMinecraftVersionList readVersionList(File file) {
+        try {
+            if (!file.isFile() || file.length() == 0) return null;
+            String json = Tools.read(file.getAbsolutePath());
+            return parseAndValidate(json);
+        } catch (Exception e) {
+            Log.w(TAG, "Cached version manifest is unreadable; it will be refreshed", e);
+            return null;
+        }
+    }
 
-    @SuppressWarnings("SameParameterValue")
-    private JMinecraftVersionList downloadVersionList(String mirror){
-        JMinecraftVersionList list = null;
-        try{
-            Log.i("ExtVL", "Syncing to external: " + mirror);
-            String jsonString = downloadString(mirror);
-            list = Tools.GLOBAL_GSON.fromJson(jsonString, JMinecraftVersionList.class);
-            Log.i("ExtVL","Downloaded the version list, len=" + list.versions.length);
+    private JMinecraftVersionList downloadVersionList(String url, File destination) throws IOException {
+        Log.i(TAG, "Downloading Minecraft version manifest from " + url);
+        String json = downloadString(url);
+        JMinecraftVersionList list;
+        try {
+            list = parseAndValidate(json);
+        } catch (RuntimeException e) {
+            throw new IOException("Minecraft version manifest returned invalid JSON", e);
+        }
 
-            // Then save the version list
-            //TODO make it not save at times ?
-            FileOutputStream fos = new FileOutputStream(Tools.DIR_CACHE + "/version_list.json");
-            fos.write(jsonString.getBytes());
-            fos.close();
+        FileUtils.ensureParentDirectory(destination);
+        File temporary = new File(destination.getParentFile(), destination.getName() + ".tmp");
+        try (FileOutputStream output = new FileOutputStream(temporary)) {
+            output.write(json.getBytes(StandardCharsets.UTF_8));
+            output.getFD().sync();
+        } catch (IOException e) {
+            temporary.delete();
+            throw e;
+        }
 
-
-
-        }catch (IOException e){
-            Log.e("AsyncVersionList", e.toString());
+        if (destination.exists() && !destination.delete()) {
+            temporary.delete();
+            throw new IOException("Unable to replace cached Minecraft version manifest");
+        }
+        if (!temporary.renameTo(destination)) {
+            temporary.delete();
+            throw new IOException("Unable to save Minecraft version manifest cache");
         }
         return list;
     }
 
-    /** Basic listener, acting as a callback */
-    public interface VersionDoneListener{
-        void onVersionDone(JMinecraftVersionList versions);
+    private JMinecraftVersionList parseAndValidate(String json) {
+        JMinecraftVersionList list = Tools.GLOBAL_GSON.fromJson(json, JMinecraftVersionList.class);
+        if (list == null || list.versions == null || list.versions.length == 0 ||
+                list.latest == null || !list.latest.containsKey("release")) {
+            throw new JsonSyntaxException("Minecraft version manifest is missing required fields");
+        }
+        return list;
     }
 
+    public interface VersionDoneListener {
+        void onVersionDone(JMinecraftVersionList versions);
+    }
 }
