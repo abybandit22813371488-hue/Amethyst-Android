@@ -73,7 +73,7 @@ public interface ModpackApi {
                             || fileName.contains("/") || fileName.contains("\\\\")) {
                         throw new IOException("Selected file is not a valid .jar mod");
                     }
-                    File modsDirectory = new File(Tools.DIR_GAME_HOME, "mods");
+                    File modsDirectory = new File(Tools.DIR_GAME_NEW, "mods");
                     if (!modsDirectory.isDirectory() && !modsDirectory.mkdirs()) {
                         throw new IOException("Cannot create mods directory: " + modsDirectory);
                     }
