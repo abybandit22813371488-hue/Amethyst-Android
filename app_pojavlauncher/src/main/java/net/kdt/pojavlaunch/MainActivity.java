@@ -349,7 +349,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mHotbarView = findViewById(R.id.hotbar_view);
         contentFrame = findViewById(R.id.content_frame);
         sakuraHudView = findViewById(R.id.sakura_hud_view);
-        if (sakuraHudView != null) sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + "\\nFPS: --");
+        if (sakuraHudView != null) {
+            sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + "  •  FPS: --");
+            sakuraHudView.setTextSize(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_compact", false) ? 10 : 12);
+            sakuraHudView.setVisibility(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_enabled", true) ? View.VISIBLE : View.GONE);
+            sakuraHudView.setOnClickListener(v -> showSakuraClickGui());
+        }
         minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
     }
 
@@ -431,7 +436,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         long elapsed = now - sakuraHudLastUpdate;
         if (elapsed >= 1000) {
             int fps = Math.round(sakuraHudFrameCount * 1000f / elapsed);
-            sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + "\\nFPS: " + fps);
+            sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + (getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true) ? "  •  FPS: " + fps : ""));
             sakuraHudFrameCount = 0;
             sakuraHudLastUpdate = now;
         }
