@@ -39,6 +39,7 @@ import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -105,6 +106,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
     private FrameLayout contentFrame;
+    private TextView sakuraHudView;
+    private int sakuraHudFrameCount;
+    private long sakuraHudLastUpdate;
 
     @Nullable
     private RectF inputAreaRect;
@@ -341,6 +345,23 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mDrawerPullButton = findViewById(R.id.drawer_button);
         mHotbarView = findViewById(R.id.hotbar_view);
         contentFrame = findViewById(R.id.content_frame);
+        sakuraHudView = findViewById(R.id.sakura_hud_view);
+        if (sakuraHudView != null) sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + "\\nFPS: --");
+        minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
+    }
+
+    void onMinecraftFrameRendered() {
+        if (sakuraHudView == null) return;
+        sakuraHudFrameCount++;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (sakuraHudLastUpdate == 0) sakuraHudLastUpdate = now;
+        long elapsed = now - sakuraHudLastUpdate;
+        if (elapsed >= 1000) {
+            int fps = Math.round(sakuraHudFrameCount * 1000f / elapsed);
+            sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + "\\nFPS: " + fps);
+            sakuraHudFrameCount = 0;
+            sakuraHudLastUpdate = now;
+        }
     }
 
     @Override
