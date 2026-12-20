@@ -87,6 +87,11 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     View mSurface;
     Surface mNativeSurface;
     String TAG = "MinecraftGLSurface";
+    private Runnable frameListener;
+
+    public void setFrameListener(Runnable listener) {
+        frameListener = listener;
+    }
 
     private final InGameEventProcessor mIngameProcessor = new InGameEventProcessor(mSensitivityFactor);
     private final InGUIEventProcessor mInGUIProcessor = new InGUIEventProcessor();
@@ -225,7 +230,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
 
                 @Override
                 public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surface) {
-                    // TODO: Triggers on eglSwapBuffers. Add a loading message and make it end here
+                    if (frameListener != null) frameListener.run();
                 }
             });
 
