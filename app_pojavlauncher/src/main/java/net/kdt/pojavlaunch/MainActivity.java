@@ -30,6 +30,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
 import android.view.InputDevice;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -38,6 +39,8 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.ListView;
+import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.Toast;
 import android.widget.TextView;
 
@@ -348,6 +351,76 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         sakuraHudView = findViewById(R.id.sakura_hud_view);
         if (sakuraHudView != null) sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + "\\nFPS: --");
         minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
+    }
+
+    private void showSakuraClickGui() {
+        int panel = Color.rgb(31, 21, 43);
+        int accent = Color.rgb(236, 120, 183);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(24, 20, 24, 16);
+        root.setBackgroundColor(panel);
+
+        TextView title = new TextView(this);
+        title.setText("🌸 SAKURA  /  CLICKGUI");
+        title.setTextColor(accent);
+        title.setTextSize(18);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setPadding(0, 0, 0, 16);
+        root.addView(title);
+
+        TextView section = new TextView(this);
+        section.setText("HUD  •  ИНТЕРФЕЙС");
+        section.setTextColor(Color.WHITE);
+        section.setTextSize(12);
+        section.setPadding(0, 4, 0, 10);
+        root.addView(section);
+
+        Switch hudSwitch = new Switch(this);
+        hudSwitch.setText("Показывать HUD");
+        hudSwitch.setTextColor(Color.WHITE);
+        hudSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_enabled", true));
+        root.addView(hudSwitch);
+
+        Switch fpsSwitch = new Switch(this);
+        fpsSwitch.setText("Счётчик FPS");
+        fpsSwitch.setTextColor(Color.WHITE);
+        fpsSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true));
+        root.addView(fpsSwitch);
+
+        Switch compactSwitch = new Switch(this);
+        compactSwitch.setText("Компактный HUD");
+        compactSwitch.setTextColor(Color.WHITE);
+        compactSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_compact", false));
+        root.addView(compactSwitch);
+
+        TextView controls = new TextView(this);
+        controls.setText("НАСТРОЙКА ЭКРАННЫХ КНОПОК  →");
+        controls.setTextColor(accent);
+        controls.setTextSize(13);
+        controls.setPadding(0, 20, 0, 8);
+        controls.setOnClickListener(v -> {
+            openCustomControls();
+        });
+        root.addView(controls);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(root)
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
+        dialog.setOnShowListener(ignored -> {
+            hudSwitch.setOnCheckedChangeListener((button, checked) -> {
+                getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_enabled", checked).apply();
+                if (sakuraHudView != null) sakuraHudView.setVisibility(checked ? View.VISIBLE : View.GONE);
+            });
+            fpsSwitch.setOnCheckedChangeListener((button, checked) ->
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_fps", checked).apply());
+            compactSwitch.setOnCheckedChangeListener((button, checked) -> {
+                getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_compact", checked).apply();
+                if (sakuraHudView != null) sakuraHudView.setTextSize(checked ? 10 : 12);
+            });
+        });
+        dialog.show();
     }
 
     void onMinecraftFrameRendered() {
