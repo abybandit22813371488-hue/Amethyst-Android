@@ -451,20 +451,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         dialog.show();
     }
 
-    void onMinecraftFrameRendered() {
-        if (sakuraHudView == null) return;
-        sakuraHudFrameCount++;
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (sakuraHudLastUpdate == 0) sakuraHudLastUpdate = now;
-        long elapsed = now - sakuraHudLastUpdate;
-        if (elapsed >= 1000) {
-            int fps = Math.round(sakuraHudFrameCount * 1000f / elapsed);
-            sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + (getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true) ? "  •  FPS: " + fps : ""));
-            sakuraHudFrameCount = 0;
-            sakuraHudLastUpdate = now;
-        }
-    }
-
     @Override
     public void onResume() {
         super.onResume();
