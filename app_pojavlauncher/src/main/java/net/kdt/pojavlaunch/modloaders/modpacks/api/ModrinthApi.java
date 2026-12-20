@@ -119,17 +119,30 @@ public class ModrinthApi implements ModpackApi{
                 }
             } catch (Exception ignored) {}
 
-            mcNames[i] = version.get("game_versions").getAsJsonArray().get(0).getAsString();
-            urls[i] = version.get("files").getAsJsonArray().get(0).getAsJsonObject().get("url").getAsString();
-            // Assume there may not be hashes, in case the API changes
-            JsonObject hashesMap = version.getAsJsonArray("files").get(0).getAsJsonObject()
-                    .get("hashes").getAsJsonObject();
-            if(hashesMap == null || hashesMap.get("sha1") == null){
+            JsonArray gameVersions = version.getAsJsonArray("game_versions");
+            mcNames[i] = gameVersions != null && gameVersions.size() > 0
+                    ? gameVersions.get(0).getAsString() : "unknown";
+            JsonArray files = version.getAsJsonArray("files");
+            JsonObject selectedFile = null;
+            if (files != null) {
+                for (JsonElement fileElement : files) {
+                    JsonObject candidate = fileElement.getAsJsonObject();
+                    String candidateName = GsonJsonUtils.getStringSafe(candidate, "filename");
+                    if (item.isModpack || (candidateName != null
+                            && candidateName.toLowerCase(java.util.Locale.ROOT).endsWith(".jar"))) {
+                        selectedFile = candidate;
+                        break;
+                    }
+                }
+            }
+            if (selectedFile == null) {
+                urls[i] = null;
                 hashes[i] = null;
                 continue;
             }
-
-            hashes[i] = hashesMap.get("sha1").getAsString();
+            urls[i] = GsonJsonUtils.getStringSafe(selectedFile, "url");
+            JsonObject hashesMap = GsonJsonUtils.getJsonObjectSafe(selectedFile, "hashes");
+            hashes[i] = hashesMap != null ? GsonJsonUtils.getStringSafe(hashesMap, "sha1") : null;
         }
 
         return new ModDetail(item, names, ids, mcNames, urls, hashes, dependencies);
