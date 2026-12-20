@@ -43,7 +43,7 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
                     .setTitle(R.string.sakura_performance_title)
                     .setMessage(R.string.sakura_performance_confirm)
                     .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.global_apply, (dialog, which) -> {
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                         SharedPreferences preferences = getPreferenceManager().getSharedPreferences();
                         if (preferences != null) {
                             preferences.edit()
