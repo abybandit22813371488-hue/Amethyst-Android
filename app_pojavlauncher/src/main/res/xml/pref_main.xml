@@ -53,6 +53,11 @@
             android:summary="@string/preference_experimental_description"
             android:fragment="net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceExperimentalFragment"
             />
+        <Preference
+            android:key="sakura_performance_profile"
+            android:title="@string/sakura_performance_title"
+            android:summary="@string/sakura_performance_summary"
+            />
     </PreferenceCategory>
 
     <SwitchPreference
