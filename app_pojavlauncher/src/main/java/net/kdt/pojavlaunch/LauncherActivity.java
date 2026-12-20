@@ -502,7 +502,8 @@ public class LauncherActivity extends BaseActivity {
             });
         });
         skins.setOnClickListener(v ->
-                Toast.makeText(this, "Раздел скинов готовится к следующему этапу Sakura 2.0", Toast.LENGTH_LONG).show());
+                Tools.swapFragment(this, net.kdt.pojavlaunch.fragments.SakuraSkinsFragment.class,
+                        "SAKURA_SKINS_FRAGMENT", null));
         settings.setOnClickListener(v ->
                 Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null));
         news.setOnClickListener(v -> Tools.openURL(this, Tools.URL_HOME));
