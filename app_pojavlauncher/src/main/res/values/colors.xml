@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="control_button_color">#4CC4A4B5</color>
-    <color name="control_button_pressed_color">#4DD85F91</color>
+    <color name="control_button_color">#664B2D60</color>
+    <color name="control_button_pressed_color">#B8EC78B7</color>
 
-    <color name="minebutton_color">#E879A5</color>
-    <color name="background_app">#FFFFF7FA</color>
-    <color name="divider">#FFFFDCE8</color>
-    <color name="background_overlay">#FFFFEAF1</color>
-    <color name="background_status_bar">#FFFFE6EF</color>
-    <color name="background_bottom_bar">#FFFFEDF3</color>
+    <color name="minebutton_color">#FFEC78B7</color>
+    <color name="background_app">#FF100D1C</color>
+    <color name="divider">#FF3B2949</color>
+    <color name="background_overlay">#FF21172D</color>
+    <color name="background_status_bar">#FF100D1C</color>
+    <color name="background_bottom_bar">#FF1B1428</color>
 
-    <color name="primary_text">#FF4B245F</color>
-    <color name="secondary_text">#FF76538A</color>
+    <color name="primary_text">#FFFFEAF5</color>
+    <color name="secondary_text">#FFC7A8D8</color>
 </resources>
