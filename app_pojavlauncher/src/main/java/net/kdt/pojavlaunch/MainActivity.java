@@ -439,21 +439,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         sakuraHudView.setText(label);
     }
 
-    private void onMinecraftFrameRendered() {
-        if (sakuraHudView == null || sakuraHudView.getVisibility() != View.VISIBLE) return;
-        sakuraHudFrameCount++;
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (sakuraHudLastUpdate == 0L) {
-            sakuraHudLastUpdate = now;
-            return;
-        }
-        long elapsed = now - sakuraHudLastUpdate;
-        if (elapsed >= 1000L) {
-            sakuraHudFps = Math.round(sakuraHudFrameCount * 1000f / elapsed);
-            sakuraHudFrameCount = 0;
-            sakuraHudLastUpdate = now;
-            runOnUiThread(this::updateSakuraHudText);
-        }
+    @Keep
+    public static void onSakuraNativeFps(int fps) {
+        MainActivity activity = sSakuraInstance;
+        if (activity == null) return;
+        activity.runOnUiThread(() -> {
+            if (activity.sakuraHudView == null || activity.sakuraHudView.getVisibility() != View.VISIBLE) return;
+            activity.sakuraHudFps = fps;
+            activity.updateSakuraHudText();
+        });
     }
 
     private void showSakuraClickGui() {
