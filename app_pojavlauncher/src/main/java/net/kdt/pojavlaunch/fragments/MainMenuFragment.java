@@ -81,13 +81,14 @@ public class MainMenuFragment extends Fragment {
 
         mPlayButton.setOnClickListener(v -> {
             if (Tools.hasMods("sodium") && !(LauncherPreferences.DEFAULT_PREF.getBoolean("sodium_override", false))) {
+                // Sodium is a performance mod and must never be deleted just because it is detected.
+                // Let the user continue with Sodium enabled, or cancel the launch.
                 AlertDialog sodiumWarningDialog = new AlertDialog.Builder(requireContext())
                         .setTitle(R.string.sodium_warning_title)
                         .setMessage(R.string.sodium_warning_message)
-                        .setNeutralButton(R.string.delete_sodium, (d,w)-> {
-                            Tools.deleteSodiumMods();
-                            ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
-                        })
+                        .setPositiveButton("Запустить с Sodium", (d,w) ->
+                                ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true))
+                        .setNegativeButton("Отмена", null)
                         .create();
                 sodiumWarningDialog.show();
             } else ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
