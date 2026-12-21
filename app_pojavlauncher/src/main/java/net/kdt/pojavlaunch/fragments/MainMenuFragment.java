@@ -95,13 +95,23 @@ public class MainMenuFragment extends Fragment {
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
-        mOpenDirectoryButton.setOnClickListener((v)-> {
-            if (Tools.isDemoProfile(v.getContext())){ // Say a different message when on demo profile since they might see the hidden demo folder
-                hasNoOnlineProfileDialog(getActivity(), getString(R.string.demo_unsupported), getString(R.string.change_account));
-            } else if (!hasOnlineProfile()) { // Otherwise display the generic pop-up to log in
-                hasNoOnlineProfileDialog(requireActivity());
-            } else openPath(v.getContext(), getCurrentProfileDirectory(), false);
-
+        // Opening the game directory is a local file operation and must work for
+        // offline/local accounts too. Do not require Microsoft authentication here.
+        mOpenDirectoryButton.setOnClickListener(v -> {
+            File gameDirectory = getCurrentProfileDirectory();
+            if (!gameDirectory.exists() && !gameDirectory.mkdirs()) {
+                Toast.makeText(requireContext(),
+                        "Не удалось открыть папку игры: " + gameDirectory.getAbsolutePath(),
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            try {
+                openPath(requireContext(), gameDirectory, false);
+            } catch (Exception e) {
+                Toast.makeText(requireContext(),
+                        "Не удалось открыть папку игры: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
         });
 
 
