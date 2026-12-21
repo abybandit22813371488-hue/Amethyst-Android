@@ -331,7 +331,7 @@ public class LauncherActivity extends BaseActivity {
                     String family = matcher.group(1) + "." + matcher.group(2);
                     if (gameVersion.startsWith(family + ".") || gameVersion.equals(family)) matches = true;
                 }
-                if (hasVersion && !matches && (constraint.contains("26.") || constraint.contains("1."))) {
+                if (hasVersion && !matches && gameVersion.startsWith("1.") && constraint.contains("26.")) {
                     result.add(jar);
                 }
             } catch (Exception ignored) {
