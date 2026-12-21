@@ -85,7 +85,7 @@
                 android:layout_width="match_parent"
                 android:drawableStart="@drawable/ic_menu_install_jar"
                 android:text="@string/main_install_jar_file"
-                app:layout_constraintTop_toBottomOf="@id/sakura_mods_button"
+                app:layout_constraintTop_toBottomOf="@id/sakura_resourcepacks_button"
                 tools:layout_editor_absoluteX="0dp" />
 
             <com.kdt.mcgui.LauncherMenuButton
