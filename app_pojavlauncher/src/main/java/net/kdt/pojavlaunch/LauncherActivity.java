@@ -258,7 +258,8 @@ public class LauncherActivity extends BaseActivity {
         }
 
         // Check Fabric metadata before starting the game. Keep incompatible jars recoverable.
-        List<File> incompatibleMods = findClearlyIncompatibleFabricMods(normalizedVersionId);
+        File gameDirectory = Tools.getGameDirPath(prof);
+        List<File> incompatibleMods = findClearlyIncompatibleFabricMods(normalizedVersionId, gameDirectory);
         if (!incompatibleMods.isEmpty()) {
             StringBuilder names = new StringBuilder();
             for (File mod : incompatibleMods) names.append("• ").append(mod.getName()).append("\n");
@@ -268,7 +269,7 @@ public class LauncherActivity extends BaseActivity {
                             + names + "\nОтключить их с сохранением резервной копии?")
                     .setNegativeButton("Отмена", (dialog, which) -> {})
                     .setPositiveButton("Отключить и запустить", (dialog, which) -> {
-                        File backupDir = new File(Tools.getGameDir(), "mods.disabled");
+                        File backupDir = new File(gameDirectory, "mods.disabled");
                         if (!backupDir.exists() && !backupDir.mkdirs()) {
                             Toast.makeText(this, "Не удалось создать резервную папку", Toast.LENGTH_LONG).show();
                             return;
@@ -300,9 +301,9 @@ public class LauncherActivity extends BaseActivity {
         );
     }
 
-    private List<File> findClearlyIncompatibleFabricMods(String gameVersion) {
+    private List<File> findClearlyIncompatibleFabricMods(String gameVersion, File gameDirectory) {
         List<File> result = new ArrayList<>();
-        File modsDir = new File(Tools.getGameDir(), "mods");
+        File modsDir = new File(gameDirectory, "mods");
         File[] jars = modsDir.listFiles(file -> file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".jar"));
         if (jars == null) return result;
         for (File jar : jars) {
