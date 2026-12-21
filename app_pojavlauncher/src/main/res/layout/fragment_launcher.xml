@@ -87,13 +87,27 @@
                 android:drawableStart="@drawable/ic_menu_custom_controls"
                 android:text="@string/mcl_option_customcontrol"
                 app:layout_constraintTop_toBottomOf="@id/news_button" />
+            <TextView
+                android:id="@+id/sakura_content_heading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:text="МОДЫ И РЕСУРС-ПАКИ"
+                android:textColor="@color/minebutton_color"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.10"
+                app:layout_constraintTop_toBottomOf="@id/custom_control_button"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"/>
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/sakura_mods_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
                 android:drawableStart="@drawable/ic_add_modded"
                 android:text="🌸 Моды — скачать"
-                app:layout_constraintTop_toBottomOf="@id/custom_control_button" />
+                app:layout_constraintTop_toBottomOf="@id/sakura_content_heading" />
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/sakura_resourcepacks_button"
                 style="@style/LauncherMenuButton.Universal"
