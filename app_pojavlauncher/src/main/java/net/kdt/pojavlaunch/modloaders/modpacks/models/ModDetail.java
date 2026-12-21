@@ -14,8 +14,10 @@ public class ModDetail extends ModItem {
     public String[] versionHashes;
     public String[] versionIds;
     public Dependencies[][] dependencies;
+    public boolean isResourcePack;
     public ModDetail(ModItem item, String[] versionNames, String[] versionIds, String[] mcVersionNames, String[] versionUrls, String[] hashes, Dependencies[][] dependencies) {
-        super(item.apiSource, item.isModpack, item.id, item.title, item.description, item.imageUrl);
+        super(item.apiSource, item.isModpack, item.isResourcePack, item.id, item.title, item.description, item.imageUrl);
+        this.isResourcePack = item.isResourcePack;
         this.versionNames = versionNames;
         this.mcVersionNames = mcVersionNames;
         this.versionIds = versionIds;
