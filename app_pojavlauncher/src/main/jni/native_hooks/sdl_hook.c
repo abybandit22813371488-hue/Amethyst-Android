@@ -121,8 +121,10 @@ static void sakura_report_fps(int fps) {
     if (attached) (*sakura_vm)->DetachCurrentThread(sakura_vm);
 }
 
+typedef EGLBoolean (EGLAPIENTRYP SakuraEglSwapBuffersProc)(EGLDisplay, EGLSurface);
+
 static EGLBoolean custom_eglSwapBuffers_Func(EGLDisplay display, EGLSurface surface) {
-    EGLBoolean result = BYTEHOOK_CALL_PREV(custom_eglSwapBuffers_Func, PFNEGLSWAPBUFFERSPROC, display, surface);
+    EGLBoolean result = BYTEHOOK_CALL_PREV(custom_eglSwapBuffers_Func, SakuraEglSwapBuffersProc, display, surface);
     BYTEHOOK_POP_STACK();
     if (result == EGL_TRUE) {
         static uint64_t frames = 0;
