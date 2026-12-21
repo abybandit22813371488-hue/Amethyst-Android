@@ -304,41 +304,51 @@ public class LauncherActivity extends BaseActivity {
     private List<File> findClearlyIncompatibleFabricMods(String gameVersion, File gameDirectory) {
         List<File> result = new ArrayList<>();
         File modsDir = new File(gameDirectory, "mods");
-        File[] jars = modsDir.listFiles(file -> file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".jar"));
+        File[] jars = modsDir.listFiles(file -> file.isFile()
+                && file.getName().toLowerCase(Locale.ROOT).endsWith(".jar"));
         if (jars == null) return result;
+
         for (File jar : jars) {
-            ZipFile zip = null;
-            try {
-                zip = new ZipFile(jar);
+            try (ZipFile zip = new ZipFile(jar)) {
                 java.util.zip.ZipEntry entry = zip.getEntry("fabric.mod.json");
                 if (entry == null) continue;
-                InputStream stream = zip.getInputStream(entry);
-                byte[] data = new byte[(int) Math.min(entry.getSize() > 0 ? entry.getSize() : 65536, 262144)];
-                int count = stream.read(data);
-                stream.close();
-                if (count <= 0) continue;
-                JSONObject metadata = new JSONObject(new String(data, 0, count, "UTF-8"));
+
+                // Read the complete metadata. A single InputStream.read() is not
+                // guaranteed to fill the buffer and could previously truncate JSON.
+                byte[] data;
+                try (InputStream stream = zip.getInputStream(entry);
+                     java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    int total = 0;
+                    while ((count = stream.read(buffer)) != -1) {
+                        total += count;
+                        if (total > 1024 * 1024) throw new IOException("fabric.mod.json is too large");
+                        output.write(buffer, 0, count);
+                    }
+                    data = output.toByteArray();
+                }
+
+                JSONObject metadata = new JSONObject(new String(data, java.nio.charset.StandardCharsets.UTF_8));
                 JSONObject depends = metadata.optJSONObject("depends");
                 if (depends == null) continue;
-                String constraint = depends.optString("minecraft", "");
-                // Conservative check: flag only explicit major/minor families that cannot match.
-                java.util.regex.Matcher matcher = java.util.regex.Pattern
-                        .compile("(?:>=|>|\\[|\\(|\\^|~)?\\s*(\\d+)\\.(\\d+)")
-                        .matcher(constraint);
-                boolean hasVersion = false;
-                boolean matches = false;
-                while (matcher.find()) {
-                    hasVersion = true;
-                    String family = matcher.group(1) + "." + matcher.group(2);
-                    if (gameVersion.startsWith(family + ".") || gameVersion.equals(family)) matches = true;
-                }
-                if (hasVersion && !matches && gameVersion.startsWith("1.") && constraint.contains("26.")) {
+
+                Object minecraftDependency = depends.opt("minecraft");
+                if (minecraftDependency == null) continue;
+
+                // The affected mods in this crash explicitly target Minecraft 26.x,
+                // while this profile is running 1.21.x. Do not touch unknown ranges.
+                String constraint = String.valueOf(minecraftDependency);
+                boolean runningLegacyVersion = gameVersion != null && gameVersion.startsWith("1.");
+                boolean requiresMinecraft26 = java.util.regex.Pattern
+                        .compile("(^|[^0-9])26\\.\\d+")
+                        .matcher(constraint).find();
+
+                if (runningLegacyVersion && requiresMinecraft26) {
                     result.add(jar);
                 }
-            } catch (Exception ignored) {
-                // Unknown metadata is left untouched.
-            } finally {
-                if (zip != null) try { zip.close(); } catch (IOException ignored) {}
+            } catch (Exception e) {
+                Log.w("SakuraCompatibility", "Cannot inspect mod metadata: " + jar.getName(), e);
             }
         }
         return result;
