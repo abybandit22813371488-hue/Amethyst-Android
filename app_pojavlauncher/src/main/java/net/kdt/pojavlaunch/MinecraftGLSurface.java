@@ -88,9 +88,14 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     Surface mNativeSurface;
     String TAG = "MinecraftGLSurface";
     private Runnable frameListener;
+    private Runnable tapListener;
 
     public void setFrameListener(Runnable listener) {
         frameListener = listener;
+    }
+
+    public void setTapListener(Runnable listener) {
+        tapListener = listener;
     }
 
     private final InGameEventProcessor mIngameProcessor = new InGameEventProcessor(mSensitivityFactor);
@@ -247,6 +252,9 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     @Override
     @SuppressWarnings("accessibility")
     public boolean onTouchEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN && tapListener != null) {
+            tapListener.run();
+        }
         // Kinda need to send this back to the layout
         if(((ControlLayout)getParent()).getModifiable()) return false;
 
