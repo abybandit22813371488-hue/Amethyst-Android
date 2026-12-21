@@ -442,7 +442,8 @@ custom_SDL_CloseGamepad_Func(SDL_Gamepad *gamepad)
 
 void create_sdl_hooks(bytehook_hook_all_t bytehook_hook_all_p) {
     // Don't set callee_path_name to anything besides NULL or else it won't be able to find the symbol
-    bytehook_stub_t stub_eglSwapBuffers = bytehook_hook_all_p(NULL, "eglSwapBuffers", &custom_eglSwapBuffers_Func, NULL, NULL);\n    bytehook_stub_t stub_SDL_InitSubSystem = bytehook_hook_all_p(NULL, "SDL_InitSubSystem", &custom_SDL_InitSubSystem_Func, NULL, NULL);
+    bytehook_stub_t stub_eglSwapBuffers = bytehook_hook_all_p(NULL, "eglSwapBuffers", &custom_eglSwapBuffers_Func, NULL, NULL);
+    bytehook_stub_t stub_SDL_InitSubSystem = bytehook_hook_all_p(NULL, "SDL_InitSubSystem", &custom_SDL_InitSubSystem_Func, NULL, NULL);
     bytehook_stub_t stub_SDL_OpenJoystick = bytehook_hook_all_p(NULL, "SDL_OpenJoystick", &custom_SDL_OpenJoystick_Func, NULL, NULL);
     bytehook_stub_t stub_SDL_OpenGamepad  = bytehook_hook_all_p(NULL, "SDL_OpenGamepad",  &custom_SDL_OpenGamepad_Func,  NULL, NULL);
     bytehook_stub_t stub_SDL_CloseJoystick = bytehook_hook_all_p(NULL, "SDL_CloseJoystick", &custom_SDL_CloseJoystick_Func, NULL, NULL);
