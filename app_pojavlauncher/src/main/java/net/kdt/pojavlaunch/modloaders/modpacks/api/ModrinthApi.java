@@ -53,7 +53,7 @@ public class ModrinthApi implements ModpackApi{
         HashMap<String, Object> params = new HashMap<>();
         StringBuilder facetString = new StringBuilder();
         facetString.append("[");
-        facetString.append(String.format("[\"project_type:%s\"]", searchFilters.isModpack ? "modpack" : "mod"));
+        facetString.append(String.format("[\"project_type:%s\"]", searchFilters.isResourcePack ? "resourcepack" : (searchFilters.isModpack ? "modpack" : "mod")));
         if(searchFilters.mcVersion != null && !searchFilters.mcVersion.isEmpty())
             facetString.append(String.format(",[\"versions:%s\"]", searchFilters.mcVersion));
         facetString.append("]");
@@ -72,9 +72,11 @@ public class ModrinthApi implements ModpackApi{
         ModItem[] items = new ModItem[responseHits.size()];
         for(int i=0; i<responseHits.size(); ++i){
             JsonObject hit = responseHits.get(i).getAsJsonObject();
+            String projectType = hit.get("project_type").getAsString();
             items[i] = new ModItem(
                     Constants.SOURCE_MODRINTH,
-                    hit.get("project_type").getAsString().equals("modpack"),
+                    projectType.equals("modpack"),
+                    projectType.equals("resourcepack"),
                     hit.get("project_id").getAsString(),
                     hit.get("title").getAsString(),
                     hit.get("description").getAsString(),
@@ -128,8 +130,10 @@ public class ModrinthApi implements ModpackApi{
                 for (JsonElement fileElement : files) {
                     JsonObject candidate = fileElement.getAsJsonObject();
                     String candidateName = GsonJsonUtils.getStringSafe(candidate, "filename");
-                    if (item.isModpack || (candidateName != null
-                            && candidateName.toLowerCase(java.util.Locale.ROOT).endsWith(".jar"))) {
+                    String lowerName = candidateName == null ? "" : candidateName.toLowerCase(java.util.Locale.ROOT);
+                    if (item.isModpack || (item.isResourcePack
+                            ? lowerName.endsWith(".zip")
+                            : lowerName.endsWith(".jar"))) {
                         selectedFile = candidate;
                         break;
                     }
