@@ -10,6 +10,9 @@
 #include <jni.h>
 #include <stdlib.h>
 #include <pthread.h>
+#include <time.h>
+#include <stdint.h>
+#include <EGL/egl.h>
 
 DECL_DLSYM(SDL_InitSubSystem)
 DECL_DLSYM(SDL_OpenGamepad)
@@ -81,6 +84,65 @@ typedef struct gamepad_node {
     SDL_Gamepad *handle;
     struct gamepad_node *next;
 } gamepad_node_t;
+
+
+/* Count successfully submitted EGL frames for the in-game Sakura HUD. */
+static JavaVM *sakura_vm = NULL;
+static jclass sakura_activity_class = NULL;
+static jmethodID sakura_fps_method = NULL;
+
+void sakura_set_java_callback(JNIEnv *env) {
+    if (env == NULL) return;
+    (*env)->GetJavaVM(env, &sakura_vm);
+    jclass local = (*env)->FindClass(env, "net/kdt/pojavlaunch/MainActivity");
+    if (local == NULL) {
+        (*env)->ExceptionClear(env);
+        return;
+    }
+    sakura_activity_class = (jclass)(*env)->NewGlobalRef(env, local);
+    (*env)->DeleteLocalRef(env, local);
+    if (sakura_activity_class != NULL) {
+        sakura_fps_method = (*env)->GetStaticMethodID(env, sakura_activity_class, "onSakuraNativeFps", "(I)V");
+        if (sakura_fps_method == NULL) (*env)->ExceptionClear(env);
+    }
+}
+
+static void sakura_report_fps(int fps) {
+    if (sakura_vm == NULL || sakura_activity_class == NULL || sakura_fps_method == NULL) return;
+    JNIEnv *env = NULL;
+    bool attached = false;
+    jint state = (*sakura_vm)->GetEnv(sakura_vm, (void **)&env, JNI_VERSION_1_6);
+    if (state == JNI_EDETACHED) {
+        if ((*sakura_vm)->AttachCurrentThread(sakura_vm, &env, NULL) != JNI_OK) return;
+        attached = true;
+    } else if (state != JNI_OK) return;
+    (*env)->CallStaticVoidMethod(env, sakura_activity_class, sakura_fps_method, (jint)fps);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    if (attached) (*sakura_vm)->DetachCurrentThread(sakura_vm);
+}
+
+static EGLBoolean custom_eglSwapBuffers_Func(EGLDisplay display, EGLSurface surface) {
+    EGLBoolean result = BYTEHOOK_CALL_PREV(custom_eglSwapBuffers_Func, PFNEGLSWAPBUFFERSPROC, display, surface);
+    BYTEHOOK_POP_STACK();
+    if (result == EGL_TRUE) {
+        static uint64_t frames = 0;
+        static uint64_t window_start_ms = 0;
+        struct timespec now;
+        if (clock_gettime(CLOCK_MONOTONIC, &now) == 0) {
+            uint64_t now_ms = (uint64_t)now.tv_sec * 1000ULL + (uint64_t)now.tv_nsec / 1000000ULL;
+            if (window_start_ms == 0) window_start_ms = now_ms;
+            frames++;
+            uint64_t elapsed = now_ms - window_start_ms;
+            if (elapsed >= 1000ULL) {
+                int fps = (int)((frames * 1000ULL) / elapsed);
+                frames = 0;
+                window_start_ms = now_ms;
+                sakura_report_fps(fps);
+            }
+        }
+    }
+    return result;
+}
 
 static pthread_mutex_t g_sdl_handles_mutex =
         PTHREAD_MUTEX_INITIALIZER;
@@ -380,7 +442,7 @@ custom_SDL_CloseGamepad_Func(SDL_Gamepad *gamepad)
 
 void create_sdl_hooks(bytehook_hook_all_t bytehook_hook_all_p) {
     // Don't set callee_path_name to anything besides NULL or else it won't be able to find the symbol
-    bytehook_stub_t stub_SDL_InitSubSystem = bytehook_hook_all_p(NULL, "SDL_InitSubSystem", &custom_SDL_InitSubSystem_Func, NULL, NULL);
+    bytehook_stub_t stub_eglSwapBuffers = bytehook_hook_all_p(NULL, "eglSwapBuffers", &custom_eglSwapBuffers_Func, NULL, NULL);\n    bytehook_stub_t stub_SDL_InitSubSystem = bytehook_hook_all_p(NULL, "SDL_InitSubSystem", &custom_SDL_InitSubSystem_Func, NULL, NULL);
     bytehook_stub_t stub_SDL_OpenJoystick = bytehook_hook_all_p(NULL, "SDL_OpenJoystick", &custom_SDL_OpenJoystick_Func, NULL, NULL);
     bytehook_stub_t stub_SDL_OpenGamepad  = bytehook_hook_all_p(NULL, "SDL_OpenGamepad",  &custom_SDL_OpenGamepad_Func,  NULL, NULL);
     bytehook_stub_t stub_SDL_CloseJoystick = bytehook_hook_all_p(NULL, "SDL_CloseJoystick", &custom_SDL_CloseJoystick_Func, NULL, NULL);
