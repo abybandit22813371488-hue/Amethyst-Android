@@ -112,6 +112,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private TextView sakuraHudView;
     private int sakuraHudFrameCount;
     private long sakuraHudLastUpdate;
+    private int sakuraTapCount;
+    private int sakuraCps;
+    private long sakuraCpsWindowStart;
 
     @Nullable
     private RectF inputAreaRect;
@@ -356,6 +359,19 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             sakuraHudView.setOnClickListener(v -> showSakuraClickGui());
         }
         minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
+        minecraftGLView.setTapListener(this::onSakuraTap);
+    }
+
+    private void onSakuraTap() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (sakuraCpsWindowStart == 0L) sakuraCpsWindowStart = now;
+        sakuraTapCount++;
+        long elapsed = now - sakuraCpsWindowStart;
+        if (elapsed >= 1000L) {
+            sakuraCps = Math.round(sakuraTapCount * 1000f / elapsed);
+            sakuraTapCount = 0;
+            sakuraCpsWindowStart = now;
+        }
     }
 
     private void onMinecraftFrameRendered() {
@@ -376,6 +392,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 boolean showFps = getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true);
                 String label = "SAKURA  •  " + minecraftProfile.lastVersionId;
                 if (showFps) label += "  •  FPS: " + fps;
+                if (getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_cps", true)) {
+                    label += "  •  CPS: " + sakuraCps;
+                }
                 sakuraHudView.setText(label);
             });
         }
@@ -416,6 +435,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         fpsSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true));
         root.addView(fpsSwitch);
 
+        Switch cpsSwitch = new Switch(this);
+        cpsSwitch.setText("Счётчик CPS (касания)");
+        cpsSwitch.setTextColor(Color.WHITE);
+        cpsSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_cps", true));
+        root.addView(cpsSwitch);
+
         Switch compactSwitch = new Switch(this);
         compactSwitch.setText("Компактный HUD");
         compactSwitch.setTextColor(Color.WHITE);
@@ -443,6 +468,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             });
             fpsSwitch.setOnCheckedChangeListener((button, checked) ->
                     getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_fps", checked).apply());
+            cpsSwitch.setOnCheckedChangeListener((button, checked) ->
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_cps", checked).apply());
             compactSwitch.setOnCheckedChangeListener((button, checked) -> {
                 getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_compact", checked).apply();
                 if (sakuraHudView != null) sakuraHudView.setTextSize(checked ? 10 : 12);
