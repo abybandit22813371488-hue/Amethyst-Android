@@ -158,6 +158,31 @@ public class NewJREUtil {
         return true;
     }
 
+    /** Ensure a compatible runtime exists before launching a modern Minecraft version. */
+    public static void ensureRuntimeForVersion(Context context, MinecraftProfile profile, int requiredVersion) {
+        if (requiredVersion <= 8) return;
+
+        String selectedName = Tools.getSelectedRuntime(profile);
+        Runtime selected = MultiRTUtils.forceReread(selectedName);
+        if (selected != null && selected.javaVersion >= requiredVersion) return;
+
+        String exactRuntime = MultiRTUtils.getExactJreName(requiredVersion);
+        if (exactRuntime == null) {
+            if (!isJavaVersionAvailableForDownload(requiredVersion)) {
+                throw new RuntimeException("Java " + requiredVersion + " is required, but no compatible runtime is available for this device.");
+            }
+            tryDownloadRuntime(context, requiredVersion);
+            exactRuntime = MultiRTUtils.getExactJreName(requiredVersion);
+        }
+
+        if (exactRuntime == null) {
+            throw new RuntimeException("Java " + requiredVersion + " could not be installed. Check your internet connection and try again.");
+        }
+
+        profile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX + exactRuntime;
+        LauncherProfiles.write();
+    }
+
     private static void showRuntimeFail(Activity activity, JMinecraftVersionList.Version verInfo) {
         Tools.dialogOnUiThread(activity, activity.getString(R.string.global_error),
                 activity.getString(R.string.multirt_nocompatiblert, verInfo.javaVersion.majorVersion));
