@@ -42,6 +42,8 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private EditText mSearchEditText;
     private ImageButton mFilterButton;
+    private ImageButton mRefreshButton;
+    private TextView mSearchHeading;
     private RecyclerView mRecyclerview;
     private ModItemAdapter mModItemAdapter;
     private ProgressBar mSearchProgressBar;
@@ -87,6 +89,9 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         mRecyclerview = view.findViewById(R.id.search_mod_list);
         mStatusTextView = view.findViewById(R.id.search_mod_status_text);
         mFilterButton = view.findViewById(R.id.search_mod_filter);
+        mRefreshButton = view.findViewById(R.id.search_mod_refresh);
+        mSearchHeading = view.findViewById(R.id.search_mod_heading);
+        mSearchHeading.setText(mSearchFilters.isResourcePack ? "РЕСУРС-ПАКИ MODRINTH" : "МОДЫ И СБОРКИ");
 
         mDefaultTextColor = mStatusTextView.getTextColors();
 
@@ -109,6 +114,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
                    mRecyclerview.getPaddingBottom());
         });
         mFilterButton.setOnClickListener(v -> displayFilterDialog());
+        mRefreshButton.setOnClickListener(v -> searchMods(mSearchEditText.getText().toString()));
 
         searchMods(null);
     }
@@ -144,6 +150,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void searchMods(String name) {
         mSearchProgressBar.setVisibility(View.VISIBLE);
+        mStatusTextView.setVisibility(View.GONE);
         mSearchFilters.name = name == null ? "" : name;
         mModItemAdapter.performSearchQuery(mSearchFilters);
     }
