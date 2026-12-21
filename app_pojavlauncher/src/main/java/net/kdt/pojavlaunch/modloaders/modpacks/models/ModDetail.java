@@ -14,10 +14,8 @@ public class ModDetail extends ModItem {
     public String[] versionHashes;
     public String[] versionIds;
     public Dependencies[][] dependencies;
-    public boolean isResourcePack;
     public ModDetail(ModItem item, String[] versionNames, String[] versionIds, String[] mcVersionNames, String[] versionUrls, String[] hashes, Dependencies[][] dependencies) {
         super(item.apiSource, item.isModpack, item.isResourcePack, item.id, item.title, item.description, item.imageUrl);
-        this.isResourcePack = item.isResourcePack;
         this.versionNames = versionNames;
         this.mcVersionNames = mcVersionNames;
         this.versionIds = versionIds;
@@ -26,7 +24,7 @@ public class ModDetail extends ModItem {
         this.dependencies = dependencies;
 
         // Add the mc version to the version model
-        for (int i=0; i<versionNames.length; i++){
+        for (int i=0; versionNames != null && mcVersionNames != null && i<versionNames.length && i<mcVersionNames.length; i++){
             if (versionNames[i] != null && mcVersionNames[i] != null
                     && !mcVersionNames[i].isEmpty() && !versionNames[i].contains(mcVersionNames[i]))
                 versionNames[i] += " - " + mcVersionNames[i];
