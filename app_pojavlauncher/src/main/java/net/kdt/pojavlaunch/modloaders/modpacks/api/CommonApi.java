@@ -47,6 +47,9 @@ public class CommonApi implements ModpackApi {
 
     @Override
     public SearchResult searchMod(SearchFilters searchFilters, SearchResult previousPageResult) {
+        if (searchFilters.isResourcePack) {
+            return mModrinthApi.searchMod(searchFilters, previousPageResult);
+        }
         CommonApiSearchResult commonApiSearchResult = (CommonApiSearchResult) previousPageResult;
         // If there are no previous page results, create a new array. Otherwise, use the one from the previous page
         SearchResult[] results = commonApiSearchResult == null ?
