@@ -5,6 +5,7 @@ on:
     branches:
       - v3_openjdk
       - sakura-3.1
+      - sakura-4.0-alpha
   pull_request:
     branches:
       - v3_openjdk
