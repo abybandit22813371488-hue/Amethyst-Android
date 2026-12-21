@@ -91,6 +91,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class MainActivity extends BaseActivity implements ControlButtonMenuListener, EditorExitable, ServiceConnection, TouchControllerInputView.InputAreaRectListener {
+    private static volatile MainActivity sSakuraInstance;
     public static volatile ClipboardManager GLOBAL_CLIPBOARD;
     public static final String TAG = "MainActivity";
     public static final String INTENT_MINECRAFT_VERSION = "intent_version";
@@ -110,8 +111,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private HotbarView mHotbarView;
     private FrameLayout contentFrame;
     private TextView sakuraHudView;
-    private int sakuraHudFrameCount;
-    private long sakuraHudLastUpdate;
     private int sakuraTapCount;
     private int sakuraCps;
     private long sakuraCpsWindowStart;
@@ -135,6 +134,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        sSakuraInstance = this;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
         minecraftProfile = LauncherProfiles.getCurrentProfile();
@@ -364,7 +364,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             sakuraHudView.setScaleY(hudScale);
             setupSakuraHudTouch();
         }
-        minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
         minecraftGLView.setTapListener(this::onSakuraTap);
     }
 
@@ -691,6 +690,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onDestroy() {
+        if (sSakuraInstance == this) sSakuraInstance = null;
         super.onDestroy();
         CallbackBridge.removeGrabListener(touchpad);
         CallbackBridge.removeGrabListener(minecraftGLView);
