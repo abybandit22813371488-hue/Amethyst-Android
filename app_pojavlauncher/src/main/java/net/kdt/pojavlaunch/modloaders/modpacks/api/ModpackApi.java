@@ -72,7 +72,7 @@ public interface ModpackApi {
                     String fileName = Uri.parse(url).getLastPathSegment();
                     String extension = modDetail.isResourcePack ? ".zip" : ".jar";
                     if (fileName == null || !fileName.toLowerCase(java.util.Locale.ROOT).endsWith(extension)
-                            || fileName.contains("/") || fileName.contains("\\\\")) {
+                            || fileName.contains("/") || fileName.contains("\\") || fileName.equals(".") || fileName.equals("..")) {
                         throw new IOException("Selected file is not a valid " + extension + " file");
                     }
                     String targetFolder = modDetail.isResourcePack ? "resourcepacks" : "mods";

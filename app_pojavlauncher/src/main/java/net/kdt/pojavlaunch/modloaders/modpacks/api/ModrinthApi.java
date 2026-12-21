@@ -72,15 +72,16 @@ public class ModrinthApi implements ModpackApi{
         ModItem[] items = new ModItem[responseHits.size()];
         for(int i=0; i<responseHits.size(); ++i){
             JsonObject hit = responseHits.get(i).getAsJsonObject();
-            String projectType = hit.get("project_type").getAsString();
+            String projectType = GsonJsonUtils.getStringSafe(hit, "project_type");
+            if (projectType == null) projectType = searchFilters.isResourcePack ? "resourcepack" : (searchFilters.isModpack ? "modpack" : "mod");
             items[i] = new ModItem(
                     Constants.SOURCE_MODRINTH,
                     projectType.equals("modpack"),
                     projectType.equals("resourcepack"),
-                    hit.get("project_id").getAsString(),
-                    hit.get("title").getAsString(),
-                    hit.get("description").getAsString(),
-                    hit.get("icon_url").getAsString()
+                    GsonJsonUtils.getStringSafe(hit, "project_id"),
+                    GsonJsonUtils.getStringSafe(hit, "title"),
+                    GsonJsonUtils.getStringSafe(hit, "description"),
+                    GsonJsonUtils.getStringSafe(hit, "icon_url")
             );
         }
         if(modrinthSearchResult == null) modrinthSearchResult = new ModrinthSearchResult();
@@ -105,8 +106,9 @@ public class ModrinthApi implements ModpackApi{
 
         for (int i=0; i<response.size(); ++i) {
             JsonObject version = response.get(i).getAsJsonObject();
-            names[i] = version.get("name").getAsString();
-            ids[i] = version.get("id").getAsString();
+            names[i] = GsonJsonUtils.getStringSafe(version, "name");
+            if (names[i] == null || names[i].isEmpty()) names[i] = "Версия " + (i + 1);
+            ids[i] = GsonJsonUtils.getStringSafe(version, "id");
             try {
                 JsonArray dependenciesJsonArray = version.getAsJsonArray("dependencies");
                 dependencies[i] = new ModDetail.Dependencies[dependenciesJsonArray.size()];

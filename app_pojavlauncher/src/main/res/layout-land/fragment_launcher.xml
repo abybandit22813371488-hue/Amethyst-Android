@@ -22,6 +22,32 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
+            <TextView
+                android:id="@+id/sakura_welcome_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="10dp"
+                android:text="🌸 Sakura Launcher"
+                android:textColor="@color/primary_text"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-rounded"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"/>
+            <TextView
+                android:id="@+id/sakura_welcome_subtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="17dp"
+                android:layout_marginTop="2dp"
+                android:text="Твой мир начинается здесь"
+                android:textColor="@color/secondary_text"
+                android:textSize="12sp"
+                app:layout_constraintTop_toBottomOf="@id/sakura_welcome_title"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"/>
             <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/center_guideline"
                 android:layout_width="0dp"
@@ -34,7 +60,7 @@
                 android:layout_width="0dp"
                 android:drawableStart="@drawable/ic_menu_news"
                 android:text="@string/mcl_tab_wiki"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/sakura_welcome_subtitle"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/social_divider"/>
             <View
@@ -51,7 +77,7 @@
                 android:layout_width="0dp"
                 android:drawableStart="@drawable/ic_discord"
                 android:text="@string/mcl_button_discord"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/sakura_welcome_subtitle"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/social_divider"/>
 
@@ -63,13 +89,27 @@
                 android:text="@string/mcl_option_customcontrol"
                 app:layout_constraintTop_toBottomOf="@id/news_button"/>
 
+            <TextView
+                android:id="@+id/sakura_content_heading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:text="МОДЫ И РЕСУРС-ПАКИ"
+                android:textColor="@color/minebutton_color"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.10"
+                app:layout_constraintTop_toBottomOf="@id/custom_control_button"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"/>
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/sakura_mods_button"
                 style="@style/LauncherMenuButton.Universal"
                 android:layout_width="match_parent"
                 android:drawableStart="@drawable/ic_add_modded"
                 android:text="🌸 Моды — скачать"
-                app:layout_constraintTop_toBottomOf="@id/custom_control_button" />
+                app:layout_constraintTop_toBottomOf="@id/sakura_content_heading" />
 
             <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/sakura_resourcepacks_button"
