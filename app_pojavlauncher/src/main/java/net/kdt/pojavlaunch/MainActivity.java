@@ -115,6 +115,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private int sakuraTapCount;
     private int sakuraCps;
     private long sakuraCpsWindowStart;
+    private int sakuraHudFps;
 
     @Nullable
     private RectF inputAreaRect;
@@ -356,7 +357,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             sakuraHudView.setText("SAKURA  •  " + minecraftProfile.lastVersionId + "  •  FPS: --");
             sakuraHudView.setTextSize(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_compact", false) ? 10 : 12);
             sakuraHudView.setVisibility(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_enabled", true) ? View.VISIBLE : View.GONE);
-            sakuraHudView.setOnClickListener(v -> showSakuraClickGui());
+            sakuraHudView.setTranslationX(getPreferences(MODE_PRIVATE).getFloat("sakura_hud_x", 0f));
+            sakuraHudView.setTranslationY(getPreferences(MODE_PRIVATE).getFloat("sakura_hud_y", 0f));
+            setupSakuraHudTouch();
         }
         minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
         minecraftGLView.setTapListener(this::onSakuraTap);
@@ -371,7 +374,66 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             sakuraCps = Math.round(sakuraTapCount * 1000f / elapsed);
             sakuraTapCount = 0;
             sakuraCpsWindowStart = now;
+            runOnUiThread(this::updateSakuraHudText);
         }
+    }
+
+    private void setupSakuraHudTouch() {
+        if (sakuraHudView == null) return;
+        sakuraHudView.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    view.setTag(new float[]{event.getRawX(), event.getRawY(),
+                            view.getTranslationX(), view.getTranslationY()});
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    Object tag = view.getTag();
+                    if (tag instanceof float[]) {
+                        float[] start = (float[]) tag;
+                        float dx = event.getRawX() - start[0];
+                        float dy = event.getRawY() - start[1];
+                        if (Math.abs(dx) + Math.abs(dy) > 8f) {
+                            float maxX = Math.max(0, ((android.view.View) view.getParent()).getWidth() - view.getWidth());
+                            float maxY = Math.max(0, ((android.view.View) view.getParent()).getHeight() - view.getHeight());
+                            view.setTranslationX(Math.max(0, Math.min(maxX, start[2] + dx)));
+                            view.setTranslationY(Math.max(0, Math.min(maxY, start[3] + dy)));
+                        }
+                    }
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                    Object endTag = view.getTag();
+                    if (endTag instanceof float[]) {
+                        float[] start = (float[]) endTag;
+                        float distance = Math.abs(event.getRawX() - start[0]) + Math.abs(event.getRawY() - start[1]);
+                        if (distance <= 8f) {
+                            showSakuraClickGui();
+                        } else {
+                            getPreferences(MODE_PRIVATE).edit()
+                                    .putFloat("sakura_hud_x", view.getTranslationX())
+                                    .putFloat("sakura_hud_y", view.getTranslationY()).apply();
+                        }
+                    }
+                    view.setTag(null);
+                    return true;
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    view.setTag(null);
+                    return true;
+                default:
+                    return true;
+            }
+        });
+    }
+
+    private void updateSakuraHudText() {
+        if (sakuraHudView == null || sakuraHudView.getVisibility() != View.VISIBLE) return;
+        String label = "SAKURA  •  " + minecraftProfile.lastVersionId;
+        if (getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true)) {
+            label += "  •  FPS: " + (sakuraHudFps > 0 ? sakuraHudFps : "--");
+        }
+        if (getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_cps", true)) {
+            label += "  •  CPS: " + sakuraCps;
+        }
+        sakuraHudView.setText(label);
     }
 
     private void onMinecraftFrameRendered() {
@@ -384,19 +446,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
         long elapsed = now - sakuraHudLastUpdate;
         if (elapsed >= 1000L) {
-            final int fps = Math.round(sakuraHudFrameCount * 1000f / elapsed);
+            sakuraHudFps = Math.round(sakuraHudFrameCount * 1000f / elapsed);
             sakuraHudFrameCount = 0;
             sakuraHudLastUpdate = now;
-            runOnUiThread(() -> {
-                if (sakuraHudView == null) return;
-                boolean showFps = getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true);
-                String label = "SAKURA  •  " + minecraftProfile.lastVersionId;
-                if (showFps) label += "  •  FPS: " + fps;
-                if (getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_cps", true)) {
-                    label += "  •  CPS: " + sakuraCps;
-                }
-                sakuraHudView.setText(label);
-            });
+            runOnUiThread(this::updateSakuraHudText);
         }
     }
 
@@ -472,6 +525,27 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         compactSwitch.setTextColor(Color.WHITE);
         compactSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_compact", false));
         hudPage.addView(compactSwitch);
+
+        TextView positionHint = new TextView(this);
+        positionHint.setText("Перетащи плашку HUD пальцем, чтобы изменить её положение.");
+        positionHint.setTextColor(muted);
+        positionHint.setTextSize(11);
+        positionHint.setPadding(0, 12, 0, 4);
+        hudPage.addView(positionHint);
+
+        TextView resetPosition = new TextView(this);
+        resetPosition.setText("СБРОСИТЬ ПОЗИЦИЮ HUD");
+        resetPosition.setTextColor(accent);
+        resetPosition.setTextSize(13);
+        resetPosition.setPadding(0, 10, 0, 8);
+        resetPosition.setOnClickListener(v -> {
+            getPreferences(MODE_PRIVATE).edit().remove("sakura_hud_x").remove("sakura_hud_y").apply();
+            if (sakuraHudView != null) {
+                sakuraHudView.setTranslationX(0f);
+                sakuraHudView.setTranslationY(0f);
+            }
+        });
+        hudPage.addView(resetPosition);
 
         TextView hudHint = new TextView(this);
         hudHint.setText("CPS считает касания игрового экрана, а не реальные клики мыши. FPS обновляется через TextureView; для SurfaceView нужен отдельный callback игрового рендерера.");
