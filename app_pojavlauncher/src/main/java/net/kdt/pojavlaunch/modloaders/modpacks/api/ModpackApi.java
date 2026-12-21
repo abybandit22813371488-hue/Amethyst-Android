@@ -70,23 +70,27 @@ public interface ModpackApi {
                     String url = modDetail.versionUrls[selectedVersion];
                     if (url == null || url.isEmpty()) throw new IOException("Download URL is missing");
                     String fileName = Uri.parse(url).getLastPathSegment();
-                    if (fileName == null || !fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".jar")
+                    String extension = modDetail.isResourcePack ? ".zip" : ".jar";
+                    if (fileName == null || !fileName.toLowerCase(java.util.Locale.ROOT).endsWith(extension)
                             || fileName.contains("/") || fileName.contains("\\\\")) {
-                        throw new IOException("Selected file is not a valid .jar mod");
+                        throw new IOException("Selected file is not a valid " + extension + " file");
                     }
-                    File modsDirectory = new File(Tools.getGameDirPath(LauncherProfiles.getCurrentProfile()), "mods");
-                    if (!modsDirectory.isDirectory() && !modsDirectory.mkdirs()) {
-                        throw new IOException("Cannot create mods directory: " + modsDirectory);
+                    String targetFolder = modDetail.isResourcePack ? "resourcepacks" : "mods";
+                    File targetDirectory = new File(Tools.getGameDirPath(LauncherProfiles.getCurrentProfile()), targetFolder);
+                    if (!targetDirectory.isDirectory() && !targetDirectory.mkdirs()) {
+                        throw new IOException("Cannot create " + targetFolder + " directory: " + targetDirectory);
                     }
-                    File destination = new File(modsDirectory, fileName);
+                    File destination = new File(targetDirectory, fileName);
                     String sha1 = modDetail.versionHashes != null && selectedVersion < modDetail.versionHashes.length
                             ? modDetail.versionHashes[selectedVersion] : null;
                     DownloadUtils.ensureSha1(destination, sha1, () -> {
                         DownloadUtils.downloadFileMonitored(url, destination, null, (current, total) -> { });
                         return null;
                     });
-                    Tools.runOnUiThread(() -> Toast.makeText(context,
-                            "Мод установлен: " + fileName, Toast.LENGTH_LONG).show());
+                    String successMessage = modDetail.isResourcePack
+                            ? "Ресурс-пак установлен: " + fileName
+                            : "Мод установлен: " + fileName;
+                    Tools.runOnUiThread(() -> Toast.makeText(context, successMessage, Toast.LENGTH_LONG).show());
                 } catch (IOException e) {
                     Tools.showErrorRemote(context, R.string.modpack_install_download_failed, e);
                 }
