@@ -359,6 +359,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             sakuraHudView.setVisibility(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_enabled", true) ? View.VISIBLE : View.GONE);
             sakuraHudView.setTranslationX(getPreferences(MODE_PRIVATE).getFloat("sakura_hud_x", 0f));
             sakuraHudView.setTranslationY(getPreferences(MODE_PRIVATE).getFloat("sakura_hud_y", 0f));
+            float hudScale = getPreferences(MODE_PRIVATE).getFloat("sakura_hud_scale", 1f);
+            sakuraHudView.setScaleX(hudScale);
+            sakuraHudView.setScaleY(hudScale);
             setupSakuraHudTouch();
         }
         minecraftGLView.setFrameListener(this::onMinecraftFrameRendered);
@@ -525,6 +528,37 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         compactSwitch.setTextColor(Color.WHITE);
         compactSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_compact", false));
         hudPage.addView(compactSwitch);
+
+        TextView scaleLabel = new TextView(this);
+        scaleLabel.setText("Размер HUD");
+        scaleLabel.setTextColor(Color.WHITE);
+        scaleLabel.setTextSize(13);
+        scaleLabel.setPadding(0, 12, 0, 2);
+        hudPage.addView(scaleLabel);
+
+        android.widget.SeekBar scaleBar = new android.widget.SeekBar(this);
+        scaleBar.setMax(60);
+        scaleBar.setProgress(Math.round((getPreferences(MODE_PRIVATE).getFloat("sakura_hud_scale", 1f) - 0.7f) * 100f));
+        scaleBar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
+                float scale = 0.7f + progress / 100f;
+                if (sakuraHudView != null) {
+                    sakuraHudView.setScaleX(scale);
+                    sakuraHudView.setScaleY(scale);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar seekBar) {
+                float scale = 0.7f + seekBar.getProgress() / 100f;
+                getPreferences(MODE_PRIVATE).edit().putFloat("sakura_hud_scale", scale).apply();
+            }
+        });
+        hudPage.addView(scaleBar);
 
         TextView positionHint = new TextView(this);
         positionHint.setText("Перетащи плашку HUD пальцем, чтобы изменить её положение.");
