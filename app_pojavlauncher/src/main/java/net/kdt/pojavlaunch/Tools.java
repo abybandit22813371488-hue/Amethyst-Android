@@ -449,6 +449,9 @@ public final class Tools {
         }
 
 
+        // Modern Minecraft requires Java 17/21/25. Install a matching runtime instead of
+        // falling back to an older bundled Java 8 runtime and crashing on the black screen.
+        NewJREUtil.ensureRuntimeForVersion(activity, minecraftProfile, versionJavaRequirement);
         Runtime runtime = MultiRTUtils.forceReread(Tools.pickRuntime(minecraftProfile, versionJavaRequirement));
         JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
 
