@@ -28,6 +28,32 @@
 
 
         >
+        <TextView
+            android:id="@+id/search_mod_heading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="МОДЫ И СБОРКИ"
+            android:textColor="@color/primary_text"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-rounded"
+            android:letterSpacing="0.06"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/search_mod_refresh" />
+
+        <ImageButton
+            android:id="@+id/search_mod_refresh"
+            android:layout_width="@dimen/_34sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:background="@drawable/sakura_menu_ripple"
+            android:src="@android:drawable/ic_popup_sync"
+            android:tint="@color/minebutton_color"
+            android:contentDescription="Обновить список"
+            app:layout_constraintTop_toTopOf="@id/search_mod_heading"
+            app:layout_constraintBottom_toBottomOf="@id/search_mod_heading"
+            app:layout_constraintEnd_toStartOf="@id/search_mod_filter" />
+
         <!-- Search text -->
         <EditText
             android:id="@+id/search_mod_edittext"
@@ -41,7 +67,8 @@
             android:hint="@string/hint_search_modpack"
             android:inputType="textPersonName"
             android:paddingHorizontal="@dimen/padding_heavy"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/search_mod_heading"
+            android:layout_marginTop="8dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/search_mod_filter"
             />
