@@ -71,6 +71,10 @@ import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.util.List;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.zip.ZipFile;
+import org.json.JSONObject;
+import androidx.appcompat.app.AlertDialog;
 
 public class LauncherActivity extends BaseActivity {
     public static final String SETTING_FRAGMENT_TAG = "SETTINGS_FRAGMENT";
@@ -253,14 +257,91 @@ public class LauncherActivity extends BaseActivity {
             }
         }
 
-        new MinecraftDownloader().start(
-                this,
-                mcVersion,
-                normalizedVersionId,
-                new ContextAwareDoneListener(this, normalizedVersionId)
-        );
+        // Check Fabric metadata before starting the game. Keep incompatible jars recoverable.
+        List<File> incompatibleMods = findClearlyIncompatibleFabricMods(normalizedVersionId);
+        if (!incompatibleMods.isEmpty()) {
+            StringBuilder names = new StringBuilder();
+            for (File mod : incompatibleMods) names.append("• ").append(mod.getName()).append("\n");
+            new AlertDialog.Builder(this)
+                    .setTitle("Несовместимые моды")
+                    .setMessage("Эти моды явно рассчитаны на другую версию Minecraft и могут вызывать вылет:\n\n"
+                            + names + "\nОтключить их с сохранением резервной копии?")
+                    .setNegativeButton("Отмена", (dialog, which) -> {})
+                    .setPositiveButton("Отключить и запустить", (dialog, which) -> {
+                        File backupDir = new File(Tools.getGameDir(), "mods.disabled");
+                        if (!backupDir.exists() && !backupDir.mkdirs()) {
+                            Toast.makeText(this, "Не удалось создать резервную папку", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        boolean success = true;
+                        for (File mod : incompatibleMods) {
+                            File target = new File(backupDir, mod.getName());
+                            int suffix = 1;
+                            while (target.exists()) target = new File(backupDir, mod.getName() + "." + suffix++);
+                            if (!mod.renameTo(target)) success = false;
+                        }
+                        if (!success) {
+                            Toast.makeText(this, "Часть модов не удалось отключить. Проверь папку mods.disabled", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        startMinecraftVersion(mcVersion, normalizedVersionId);
+                    }).show();
+            return false;
+        }
+
+        startMinecraftVersion(mcVersion, normalizedVersionId);
         return false;
     };
+
+    private void startMinecraftVersion(JMinecraftVersionList.Version mcVersion, String versionId) {
+        new MinecraftDownloader().start(
+                this, mcVersion, versionId,
+                new ContextAwareDoneListener(this, versionId)
+        );
+    }
+
+    private List<File> findClearlyIncompatibleFabricMods(String gameVersion) {
+        List<File> result = new ArrayList<>();
+        File modsDir = new File(Tools.getGameDir(), "mods");
+        File[] jars = modsDir.listFiles(file -> file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".jar"));
+        if (jars == null) return result;
+        for (File jar : jars) {
+            ZipFile zip = null;
+            try {
+                zip = new ZipFile(jar);
+                java.util.zip.ZipEntry entry = zip.getEntry("fabric.mod.json");
+                if (entry == null) continue;
+                InputStream stream = zip.getInputStream(entry);
+                byte[] data = new byte[(int) Math.min(entry.getSize() > 0 ? entry.getSize() : 65536, 262144)];
+                int count = stream.read(data);
+                stream.close();
+                if (count <= 0) continue;
+                JSONObject metadata = new JSONObject(new String(data, 0, count, "UTF-8"));
+                JSONObject depends = metadata.optJSONObject("depends");
+                if (depends == null) continue;
+                String constraint = depends.optString("minecraft", "");
+                // Conservative check: flag only explicit major/minor families that cannot match.
+                java.util.regex.Matcher matcher = java.util.regex.Pattern
+                        .compile("(?:>=|>|\\[|\\(|\\^|~)?\\s*(\\d+)\\.(\\d+)")
+                        .matcher(constraint);
+                boolean hasVersion = false;
+                boolean matches = false;
+                while (matcher.find()) {
+                    hasVersion = true;
+                    String family = matcher.group(1) + "." + matcher.group(2);
+                    if (gameVersion.startsWith(family + ".") || gameVersion.equals(family)) matches = true;
+                }
+                if (hasVersion && !matches && (constraint.contains("26.") || constraint.contains("1."))) {
+                    result.add(jar);
+                }
+            } catch (Exception ignored) {
+                // Unknown metadata is left untouched.
+            } finally {
+                if (zip != null) try { zip.close(); } catch (IOException ignored) {}
+            }
+        }
+        return result;
+    }
 
     private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {
         // Hide the notification that starts the game if there are tasks executing.
