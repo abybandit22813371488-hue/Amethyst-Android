@@ -392,17 +392,17 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setBackgroundColor(background);
-        root.setPadding(Tools.dpToPx(12), Tools.dpToPx(12), Tools.dpToPx(12), Tools.dpToPx(12));
+        root.setPadding((int) Tools.dpToPx(12), (int) Tools.dpToPx(12), (int) Tools.dpToPx(12), (int) Tools.dpToPx(12));
 
         LinearLayout sidebar = new LinearLayout(this);
         sidebar.setOrientation(LinearLayout.VERTICAL);
-        sidebar.setPadding(Tools.dpToPx(8), Tools.dpToPx(8), Tools.dpToPx(8), Tools.dpToPx(8));
+        sidebar.setPadding((int) Tools.dpToPx(8), (int) Tools.dpToPx(8), (int) Tools.dpToPx(8), (int) Tools.dpToPx(8));
         sidebar.setBackgroundColor(surface);
-        root.addView(sidebar, new LinearLayout.LayoutParams(Tools.dpToPx(126), ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(sidebar, new LinearLayout.LayoutParams((int) Tools.dpToPx(126), ViewGroup.LayoutParams.MATCH_PARENT));
 
         LinearLayout main = new LinearLayout(this);
         main.setOrientation(LinearLayout.VERTICAL);
-        main.setPadding(Tools.dpToPx(16), Tools.dpToPx(8), Tools.dpToPx(8), Tools.dpToPx(8));
+        main.setPadding((int) Tools.dpToPx(16), (int) Tools.dpToPx(8), (int) Tools.dpToPx(8), (int) Tools.dpToPx(8));
         root.addView(main, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
         TextView brand = new TextView(this);
@@ -410,7 +410,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         brand.setTextColor(accent);
         brand.setTextSize(18);
         brand.setTypeface(null, android.graphics.Typeface.BOLD);
-        brand.setPadding(Tools.dpToPx(8), Tools.dpToPx(8), 0, Tools.dpToPx(20));
+        brand.setPadding((int) Tools.dpToPx(8), (int) Tools.dpToPx(8), 0, (int) Tools.dpToPx(20));
         sidebar.addView(brand);
 
         TextView pageTitle = new TextView(this);
@@ -422,7 +422,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         TextView pageDescription = new TextView(this);
         pageDescription.setTextColor(muted);
         pageDescription.setTextSize(12);
-        pageDescription.setPadding(0, Tools.dpToPx(4), 0, Tools.dpToPx(12));
+        pageDescription.setPadding(0, (int) Tools.dpToPx(4), 0, (int) Tools.dpToPx(12));
         main.addView(pageDescription);
 
         ScrollView scroll = new ScrollView(this);
@@ -449,18 +449,18 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 pageTitle.setText(sections[index]);
                 pageDescription.setText(descriptions[index]);
                 if (index == 0) {
-                    addSakuraMenuSwitch(page, "Показывать HUD", "sakura_hud_enabled", true, checked -> {
+                    addSakuraMenuSwitch(page, "Показывать HUD", "sakura_hud_enabled", true, (button, checked) -> {
                         if (sakuraHudView != null) sakuraHudView.setVisibility(checked ? View.VISIBLE : View.GONE);
                     });
                     addSakuraMenuSwitch(page, "Счётчик FPS", "sakura_hud_fps", true, checked -> { });
-                    addSakuraMenuSwitch(page, "Компактный HUD", "sakura_hud_compact", false, checked -> {
+                    addSakuraMenuSwitch(page, "Компактный HUD", "sakura_hud_compact", false, (button, checked) -> {
                         if (sakuraHudView != null) sakuraHudView.setTextSize(checked ? 10 : 12);
                     });
                     TextView controls = new TextView(this);
                     controls.setText("НАСТРОИТЬ ЭКРАННЫЕ КНОПКИ  →");
                     controls.setTextColor(accent);
                     controls.setTextSize(13);
-                    controls.setPadding(Tools.dpToPx(12), Tools.dpToPx(18), Tools.dpToPx(8), Tools.dpToPx(18));
+                    controls.setPadding((int) Tools.dpToPx(12), (int) Tools.dpToPx(18), (int) Tools.dpToPx(8), (int) Tools.dpToPx(18));
                     controls.setBackgroundColor(surface);
                     controls.setOnClickListener(v -> {
                         if (dialogRef[0] != null) dialogRef[0].dismiss();
@@ -468,14 +468,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     });
                     LinearLayout.LayoutParams controlsParams = new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                    controlsParams.topMargin = Tools.dpToPx(10);
+                    controlsParams.topMargin = (int) Tools.dpToPx(10);
                     page.addView(controls, controlsParams);
                 } else {
                     TextView placeholder = new TextView(this);
                     placeholder.setText("Раздел подготовлен. Добавим сюда функции отдельно, чтобы сохранить стабильность Minecraft.");
                     placeholder.setTextColor(Color.WHITE);
                     placeholder.setTextSize(14);
-                    placeholder.setPadding(Tools.dpToPx(14), Tools.dpToPx(16), Tools.dpToPx(14), Tools.dpToPx(16));
+                    placeholder.setPadding((int) Tools.dpToPx(14), (int) Tools.dpToPx(16), (int) Tools.dpToPx(14), (int) Tools.dpToPx(16));
                     placeholder.setBackgroundColor(surface);
                     page.addView(placeholder, new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -493,10 +493,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             nav.setTextSize(13);
             nav.setTextColor(muted);
             nav.setGravity(Gravity.CENTER_VERTICAL);
-            nav.setPadding(Tools.dpToPx(10), 0, Tools.dpToPx(6), 0);
-            nav.setMinHeight(Tools.dpToPx(42));
+            nav.setPadding((int) Tools.dpToPx(10), 0, (int) Tools.dpToPx(6), 0);
+            nav.setMinHeight((int) Tools.dpToPx(42));
             nav.setOnClickListener(v -> showSection[index].run());
-            sidebar.addView(nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Tools.dpToPx(42)));
+            sidebar.addView(nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) Tools.dpToPx(42)));
         }
 
         AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
@@ -506,7 +506,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(
-                    Math.min(Tools.dpToPx(760), (int) (getResources().getDisplayMetrics().widthPixels * 0.94f)),
+                    Math.min((int) Tools.dpToPx(760), (int) (getResources().getDisplayMetrics().widthPixels * 0.94f)),
                     (int) (getResources().getDisplayMetrics().heightPixels * 0.84f));
         }
     }
@@ -516,7 +516,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Tools.dpToPx(12), Tools.dpToPx(8), Tools.dpToPx(10), Tools.dpToPx(8));
+        row.setPadding((int) Tools.dpToPx(12), (int) Tools.dpToPx(8), (int) Tools.dpToPx(10), (int) Tools.dpToPx(8));
         row.setBackgroundColor(Color.rgb(27, 27, 30));
 
         TextView title = new TextView(this);
@@ -534,7 +534,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         row.addView(toggle);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Tools.dpToPx(8);
+        params.bottomMargin = (int) Tools.dpToPx(8);
         parent.addView(row, params);
     }
 
