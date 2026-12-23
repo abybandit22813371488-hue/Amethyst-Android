@@ -43,6 +43,7 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.Toast;
 import android.widget.TextView;
+import android.widget.ScrollView;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -382,73 +383,156 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void showSakuraClickGui() {
-        int panel = Color.rgb(31, 21, 43);
-        int accent = Color.rgb(236, 120, 183);
+        final int background = Color.rgb(18, 18, 20);
+        final int surface = Color.rgb(27, 27, 30);
+        final int accent = Color.rgb(255, 125, 28);
+        final int muted = Color.rgb(137, 137, 145);
+
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(24, 20, 24, 16);
-        root.setBackgroundColor(panel);
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setBackgroundColor(background);
+        root.setPadding(Tools.dpToPx(12), Tools.dpToPx(12), Tools.dpToPx(12), Tools.dpToPx(12));
+
+        LinearLayout sidebar = new LinearLayout(this);
+        sidebar.setOrientation(LinearLayout.VERTICAL);
+        sidebar.setPadding(Tools.dpToPx(8), Tools.dpToPx(8), Tools.dpToPx(8), Tools.dpToPx(8));
+        sidebar.setBackgroundColor(surface);
+        root.addView(sidebar, new LinearLayout.LayoutParams(Tools.dpToPx(126), ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout main = new LinearLayout(this);
+        main.setOrientation(LinearLayout.VERTICAL);
+        main.setPadding(Tools.dpToPx(16), Tools.dpToPx(8), Tools.dpToPx(8), Tools.dpToPx(8));
+        root.addView(main, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        TextView brand = new TextView(this);
+        brand.setText("SAKURA");
+        brand.setTextColor(accent);
+        brand.setTextSize(18);
+        brand.setTypeface(null, android.graphics.Typeface.BOLD);
+        brand.setPadding(Tools.dpToPx(8), Tools.dpToPx(8), 0, Tools.dpToPx(20));
+        sidebar.addView(brand);
+
+        TextView pageTitle = new TextView(this);
+        pageTitle.setTextColor(Color.WHITE);
+        pageTitle.setTextSize(20);
+        pageTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        main.addView(pageTitle);
+
+        TextView pageDescription = new TextView(this);
+        pageDescription.setTextColor(muted);
+        pageDescription.setTextSize(12);
+        pageDescription.setPadding(0, Tools.dpToPx(4), 0, Tools.dpToPx(12));
+        main.addView(pageDescription);
+
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(page);
+        main.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        final String[] sections = {"HUD", "Visuals", "Marks", "Utilities", "Configs"};
+        final String[] descriptions = {
+                "Настройка игрового интерфейса и информации на экране.",
+                "Визуальные настройки отображения. Функции будут добавляться отдельно.",
+                "Метки и ориентиры игрового мира.",
+                "Дополнительные инструменты Sakura.",
+                "Сохранение и переключение конфигураций."
+        };
+
+        final Runnable[] showSection = new Runnable[sections.length];
+        for (int i = 0; i < sections.length; i++) {
+            final int index = i;
+            showSection[i] = () -> {
+                page.removeAllViews();
+                pageTitle.setText(sections[index]);
+                pageDescription.setText(descriptions[index]);
+                if (index == 0) {
+                    addSakuraMenuSwitch(page, "Показывать HUD", "sakura_hud_enabled", true, checked -> {
+                        if (sakuraHudView != null) sakuraHudView.setVisibility(checked ? View.VISIBLE : View.GONE);
+                    });
+                    addSakuraMenuSwitch(page, "Счётчик FPS", "sakura_hud_fps", true, checked -> { });
+                    addSakuraMenuSwitch(page, "Компактный HUD", "sakura_hud_compact", false, checked -> {
+                        if (sakuraHudView != null) sakuraHudView.setTextSize(checked ? 10 : 12);
+                    });
+                    TextView controls = new TextView(this);
+                    controls.setText("НАСТРОИТЬ ЭКРАННЫЕ КНОПКИ  →");
+                    controls.setTextColor(accent);
+                    controls.setTextSize(13);
+                    controls.setPadding(Tools.dpToPx(12), Tools.dpToPx(18), Tools.dpToPx(8), Tools.dpToPx(18));
+                    controls.setBackgroundColor(surface);
+                    controls.setOnClickListener(v -> {
+                        dialog.dismiss();
+                        openCustomControls();
+                    });
+                    LinearLayout.LayoutParams controlsParams = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    controlsParams.topMargin = Tools.dpToPx(10);
+                    page.addView(controls, controlsParams);
+                } else {
+                    TextView placeholder = new TextView(this);
+                    placeholder.setText("Раздел подготовлен. Добавим сюда функции отдельно, чтобы сохранить стабильность Minecraft.");
+                    placeholder.setTextColor(Color.WHITE);
+                    placeholder.setTextSize(14);
+                    placeholder.setPadding(Tools.dpToPx(14), Tools.dpToPx(16), Tools.dpToPx(14), Tools.dpToPx(16));
+                    placeholder.setBackgroundColor(surface);
+                    page.addView(placeholder, new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                }
+                for (int j = 0; j < sidebar.getChildCount(); j++) {
+                    View child = sidebar.getChildAt(j);
+                    if (child instanceof TextView && j > 0) {
+                        child.setBackgroundColor(j == index + 1 ? accent : Color.TRANSPARENT);
+                        ((TextView) child).setTextColor(j == index + 1 ? Color.WHITE : muted);
+                    }
+                }
+            };
+            TextView nav = new TextView(this);
+            nav.setText(sections[i]);
+            nav.setTextSize(13);
+            nav.setTextColor(muted);
+            nav.setGravity(Gravity.CENTER_VERTICAL);
+            nav.setPadding(Tools.dpToPx(10), 0, Tools.dpToPx(6), 0);
+            nav.setMinHeight(Tools.dpToPx(42));
+            nav.setOnClickListener(v -> showSection[index].run());
+            sidebar.addView(nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Tools.dpToPx(42)));
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
+        showSection[0].run();
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(
+                    Math.min(Tools.dpToPx(760), (int) (getResources().getDisplayMetrics().widthPixels * 0.94f)),
+                    (int) (getResources().getDisplayMetrics().heightPixels * 0.84f));
+        }
+    }
+
+    private void addSakuraMenuSwitch(LinearLayout parent, String label, String preference,
+                                     boolean defaultValue, android.widget.CompoundButton.OnCheckedChangeListener listener) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(Tools.dpToPx(12), Tools.dpToPx(8), Tools.dpToPx(10), Tools.dpToPx(8));
+        row.setBackgroundColor(Color.rgb(27, 27, 30));
 
         TextView title = new TextView(this);
-        title.setText("🌸 SAKURA  /  CLICKGUI");
-        title.setTextColor(accent);
-        title.setTextSize(18);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setPadding(0, 0, 0, 16);
-        root.addView(title);
+        title.setText(label);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(14);
+        row.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView section = new TextView(this);
-        section.setText("HUD  •  ИНТЕРФЕЙС");
-        section.setTextColor(Color.WHITE);
-        section.setTextSize(12);
-        section.setPadding(0, 4, 0, 10);
-        root.addView(section);
-
-        Switch hudSwitch = new Switch(this);
-        hudSwitch.setText("Показывать HUD");
-        hudSwitch.setTextColor(Color.WHITE);
-        hudSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_enabled", true));
-        root.addView(hudSwitch);
-
-        Switch fpsSwitch = new Switch(this);
-        fpsSwitch.setText("Счётчик FPS");
-        fpsSwitch.setTextColor(Color.WHITE);
-        fpsSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_fps", true));
-        root.addView(fpsSwitch);
-
-        Switch compactSwitch = new Switch(this);
-        compactSwitch.setText("Компактный HUD");
-        compactSwitch.setTextColor(Color.WHITE);
-        compactSwitch.setChecked(getPreferences(MODE_PRIVATE).getBoolean("sakura_hud_compact", false));
-        root.addView(compactSwitch);
-
-        TextView controls = new TextView(this);
-        controls.setText("НАСТРОЙКА ЭКРАННЫХ КНОПОК  →");
-        controls.setTextColor(accent);
-        controls.setTextSize(13);
-        controls.setPadding(0, 20, 0, 8);
-        controls.setOnClickListener(v -> {
-            openCustomControls();
+        Switch toggle = new Switch(this);
+        toggle.setChecked(getPreferences(MODE_PRIVATE).getBoolean(preference, defaultValue));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            getPreferences(MODE_PRIVATE).edit().putBoolean(preference, checked).apply();
+            listener.onCheckedChanged(button, checked);
         });
-        root.addView(controls);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(root)
-                .setPositiveButton(android.R.string.ok, null)
-                .create();
-        dialog.setOnShowListener(ignored -> {
-            hudSwitch.setOnCheckedChangeListener((button, checked) -> {
-                getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_enabled", checked).apply();
-                if (sakuraHudView != null) sakuraHudView.setVisibility(checked ? View.VISIBLE : View.GONE);
-            });
-            fpsSwitch.setOnCheckedChangeListener((button, checked) ->
-                    getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_fps", checked).apply());
-            compactSwitch.setOnCheckedChangeListener((button, checked) -> {
-                getPreferences(MODE_PRIVATE).edit().putBoolean("sakura_hud_compact", checked).apply();
-                if (sakuraHudView != null) sakuraHudView.setTextSize(checked ? 10 : 12);
-            });
-        });
-        dialog.show();
+        row.addView(toggle);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = Tools.dpToPx(8);
+        parent.addView(row, params);
     }
 
     @Override
