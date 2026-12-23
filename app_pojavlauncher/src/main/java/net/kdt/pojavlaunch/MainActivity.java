@@ -439,6 +439,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 "Сохранение и переключение конфигураций."
         };
 
+        final AlertDialog[] dialogRef = new AlertDialog[1];
         final Runnable[] showSection = new Runnable[sections.length];
         for (int i = 0; i < sections.length; i++) {
             final int index = i;
@@ -461,7 +462,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     controls.setPadding(Tools.dpToPx(12), Tools.dpToPx(18), Tools.dpToPx(8), Tools.dpToPx(18));
                     controls.setBackgroundColor(surface);
                     controls.setOnClickListener(v -> {
-                        dialog.dismiss();
+                        if (dialogRef[0] != null) dialogRef[0].dismiss();
                         openCustomControls();
                     });
                     LinearLayout.LayoutParams controlsParams = new LinearLayout.LayoutParams(
@@ -498,6 +499,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
 
         AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
+        dialogRef[0] = dialog;
         showSection[0].run();
         dialog.show();
         if (dialog.getWindow() != null) {
