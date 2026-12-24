@@ -69,6 +69,24 @@ public interface ModpackApi {
         // Swing Animation Plus changes only the client-side swing animation. Its published
         // releases target Fabric and specific Minecraft versions, so never put it into a
         // vanilla/Forge profile or a profile for a different game version.
+        // Sodium is a Fabric-only rendering engine. Install only a release matching
+        // the selected Minecraft profile; Modrinth search already filters releases
+        // by the active Minecraft version.
+        if (Constants.SOURCE_MODRINTH == modDetail.apiSource && "AANobbMI".equals(modDetail.id)) {
+            String profileVersionId = LauncherProfiles.getCurrentProfile().lastVersionId;
+            String normalizedProfile = profileVersionId == null ? "" : profileVersionId.toLowerCase(java.util.Locale.ROOT);
+            String selectedGameVersion = modDetail.mcVersionNames != null
+                    && selectedVersion < modDetail.mcVersionNames.length
+                    ? modDetail.mcVersionNames[selectedVersion] : null;
+            if (!normalizedProfile.contains("fabric") || selectedGameVersion == null
+                    || !normalizedProfile.contains(selectedGameVersion.toLowerCase(java.util.Locale.ROOT))) {
+                Toast.makeText(context,
+                        "Sodium требует Fabric и релиз строго для текущей версии Minecraft.",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+
         if (Constants.SOURCE_MODRINTH == modDetail.apiSource && "qb3Ya6uA".equals(modDetail.id)) {
             String profileVersionId = LauncherProfiles.getCurrentProfile().lastVersionId;
             String normalizedProfile = profileVersionId == null ? "" : profileVersionId.toLowerCase(java.util.Locale.ROOT);
