@@ -46,13 +46,14 @@ public interface ModpackApi {
 
     /**
      * Fetch the mod details
-     * @param item The moditem that was selected
+     * @param item The item that was selected
      * @return Detailed data about a mod(pack)
      */
     ModDetail getModDetails(ModItem item);
 
     /**
      * Download and install the mod(pack)
+     * @param context Context
      * @param modDetail The mod detail data
      * @param selectedVersion The selected version
      */
@@ -64,6 +65,39 @@ public interface ModpackApi {
             Toast.makeText(context, "Не удалось определить версию мода", Toast.LENGTH_LONG).show();
             return;
         }
+
+        // Swing Animation Plus changes only the client-side swing animation. Its published
+        // releases target Fabric and specific Minecraft versions, so never put it into a
+        // vanilla/Forge profile or a profile for a different game version.
+        if (Constants.SOURCE_MODRINTH == modDetail.apiSource && "qb3Ya6uA".equals(modDetail.id)) {
+            String profileVersionId = LauncherProfiles.getCurrentProfile().lastVersionId;
+            String normalizedProfile = profileVersionId == null ? "" : profileVersionId.toLowerCase(java.util.Locale.ROOT);
+            String gameVersion = null;
+            String[] supportedVersions = {"1.21.1", "1.21.4", "1.21.8", "1.21.11"};
+            for (String supported : supportedVersions) {
+                if (normalizedProfile.contains(supported)) {
+                    gameVersion = supported;
+                    break;
+                }
+            }
+            if (!normalizedProfile.contains("fabric") || gameVersion == null) {
+                Toast.makeText(context,
+                        "Swing Animation Plus требует профиль Fabric версии 1.21.1, 1.21.4, 1.21.8 или 1.21.11.",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            String selectedGameVersion = modDetail.mcVersionNames != null
+                    && selectedVersion < modDetail.mcVersionNames.length
+                    ? modDetail.mcVersionNames[selectedVersion] : null;
+            if (!gameVersion.equals(selectedGameVersion)) {
+                Toast.makeText(context,
+                        "Версия анимации не совпадает с выбранным Minecraft " + gameVersion
+                                + ". Выбери релиз для " + gameVersion + ".",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+
         if (!modDetail.isModpack) {
             PojavApplication.sExecutorService.execute(() -> {
                 try {
