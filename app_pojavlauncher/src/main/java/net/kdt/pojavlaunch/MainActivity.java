@@ -452,7 +452,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     addSakuraMenuSwitch(page, "Показывать HUD", "sakura_hud_enabled", true, (button, checked) -> {
                         if (sakuraHudView != null) sakuraHudView.setVisibility(checked ? View.VISIBLE : View.GONE);
                     });
-                    addSakuraMenuSwitch(page, "Счётчик FPS", "sakura_hud_fps", true, checked -> { });
+                    addSakuraMenuSwitch(page, "Счётчик FPS", "sakura_hud_fps", true, (button, checked) -> { });
                     addSakuraMenuSwitch(page, "Компактный HUD", "sakura_hud_compact", false, (button, checked) -> {
                         if (sakuraHudView != null) sakuraHudView.setTextSize(checked ? 10 : 12);
                     });
